@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="미니 게임">
+<meta name="description" content="아이폰에서 바로 여는 미니 게임 3종 — 고스톱, 갤러그, 오목">
+<title>미니 게임 · 고스톱 · 갤러그 · 오목</title>
+<style>
+  :root{
+    --bg:#0b0f14;
+    --ink:#f2ece2;
+    --ink-dim:#9c9386;
+    --gold:#e0b273;
+    --line:rgba(240,228,208,.10);
+    --card:rgba(255,255,255,.045);
+    --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+    --serif:"AppleMyungjo","Nanum Myeongjo","Noto Serif KR",ui-serif,Georgia,serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    min-height:100vh;
+    min-height:100dvh;
+    background:
+      radial-gradient(120% 70% at 50% -15%, #1b2431 0%, #10161d 45%, #080b0f 100%) fixed;
+    color:var(--ink);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+    display:flex;
+    flex-direction:column;
+    padding:0 18px;
+    padding-top:calc(28px + env(safe-area-inset-top));
+    padding-bottom:calc(26px + env(safe-area-inset-bottom));
+    overscroll-behavior:none;
+  }
+  .wrap{width:100%;max-width:520px;margin:0 auto;flex:1;display:flex;flex-direction:column;}
+  header{padding:6px 4px 22px;}
+  .eyebrow{
+    font-size:11px;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--gold);opacity:.85;font-weight:600;margin-bottom:12px;
+  }
+  h1{
+    font-family:var(--serif);
+    font-weight:600;font-size:30px;line-height:1.25;margin:0;
+    letter-spacing:-.01em;
+  }
+  h1 .dot{color:var(--gold);}
+  .sub{margin:10px 0 0;font-size:14px;line-height:1.6;color:var(--ink-dim);}
+  .rule{height:1px;background:linear-gradient(90deg,transparent,var(--line) 12%,var(--line) 88%,transparent);margin:18px 0 20px;}
+  ul.games{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;}
+  a.card{
+    display:flex;align-items:center;gap:15px;text-decoration:none;color:inherit;
+    padding:17px 16px;border-radius:18px;
+    background:linear-gradient(180deg,var(--card),rgba(255,255,255,.02));
+    border:1px solid var(--line);
+    box-shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 10px 24px -18px rgba(0,0,0,.9);
+    transition:transform .16s ease, border-color .16s ease, background .16s ease;
+  }
+  a.card:active{transform:scale(.985);border-color:rgba(224,178,115,.42);background:rgba(224,178,115,.07);}
+  .icon{
+    flex:0 0 auto;width:52px;height:52px;border-radius:14px;
+    display:grid;place-items:center;font-size:26px;line-height:1;
+    border:1px solid var(--line);
+    background:radial-gradient(120% 120% at 30% 20%, rgba(255,255,255,.10), rgba(255,255,255,.02));
+  }
+  .icon.g{background:radial-gradient(120% 120% at 30% 20%, rgba(224,178,115,.28), rgba(224,178,115,.05));}
+  .icon.b{background:radial-gradient(120% 120% at 30% 20%, rgba(95,240,255,.22), rgba(95,240,255,.04));}
+  .icon.w{background:radial-gradient(120% 120% at 30% 20%, rgba(255,255,255,.16), rgba(255,255,255,.03));}
+  .txt{min-width:0;flex:1;}
+  .name{display:block;font-family:var(--serif);font-size:19px;font-weight:600;letter-spacing:-.005em;}
+  .desc{display:block;margin-top:4px;font-size:12.5px;line-height:1.5;color:var(--ink-dim);}
+  .go{flex:0 0 auto;color:var(--gold);font-size:20px;opacity:.75;padding-left:2px;}
+  footer{margin-top:auto;padding-top:24px;text-align:center;}
+  .tip{
+    font-size:12px;line-height:1.65;color:var(--ink-dim);opacity:.8;
+    border-top:1px solid var(--line);padding-top:16px;
+  }
+  .tip b{color:var(--ink);font-weight:600;}
+  @media (prefers-reduced-motion:reduce){ a.card{transition:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Pocket Arcade</div>
+    <h1>손안의 세 가지 놀이<span class="dot">.</span></h1>
+    <p class="sub">아이폰 사파리에서 바로 켜지는 미니 게임입니다. 원하는 게임을 눌러 시작하세요.</p>
+  </header>
+
+  <div class="rule"></div>
+
+  <ul class="games">
+    <li>
+      <a class="card" href="./gostop.html">
+        <span class="icon g">🎴</span>
+        <span class="txt">
+          <span class="name">고스톱 · 맞고</span>
+          <span class="desc">화투 한 판, 한 손으로 치는 맞고</span>
+        </span>
+        <span class="go">›</span>
+      </a>
+    </li>
+    <li>
+      <a class="card" href="./galaga.html">
+        <span class="icon b">🚀</span>
+        <span class="txt">
+          <span class="name">갤러그</span>
+          <span class="desc">세로 화면에 맞춘 레트로 우주 슈팅</span>
+        </span>
+        <span class="go">›</span>
+      </a>
+    </li>
+    <li>
+      <a class="card" href="./omok.html">
+        <span class="icon w">⚫</span>
+        <span class="txt">
+          <span class="name">오목</span>
+          <span class="desc">바둑판 위의 다섯 알, 컴퓨터와 대국</span>
+        </span>
+        <span class="go">›</span>
+      </a>
+    </li>
+  </ul>
+
+  <footer>
+    <p class="tip">사파리 아래쪽 <b>공유</b> 버튼 → <b>홈 화면에 추가</b> 를 누르면 앱처럼 열 수 있습니다.</p>
+  </footer>
+</div>
+</body>
+</html>
