@@ -292,129 +292,539 @@ const RIBBON = {
 const RIBBON_COLOR = {hong:'#c0392f', cheong:'#3f6d9e', cho:'#3f7d59', none:'#8d3a34'};
 const RIBBON_NAME = {hong:'홍단', cheong:'청단', cho:'초단'};
 
-/* ── 카드 그림 (SVG) ── */
-function flower(cx, cy, r, fill, core){
-  let s = '<g>';
-  for(let i=0;i<5;i++){
-    const a = (i*72 - 90) * Math.PI / 180;
-    const px = cx + Math.cos(a)*r*0.58, py = cy + Math.sin(a)*r*0.58;
-    s += `<ellipse cx="${px.toFixed(2)}" cy="${py.toFixed(2)}" rx="${(r*0.42).toFixed(2)}" ry="${(r*0.52).toFixed(2)}" fill="${fill}" transform="rotate(${i*72} ${px.toFixed(2)} ${py.toFixed(2)})" opacity=".94"/>`;
+/* ── 카드 그림 (SVG) — 실제 화투 모양 ── */
+const PAPER = '#fdf8ea', EDGE_RED = '#a92a22', INNER_LINE = '#e2c994', GOLD_LINE = '#d3a03a';
+const BR = '#5d3a22';            // 나뭇가지
+const PDK = '#1d5a3c', PDM = '#2a7a50', PDL = '#3f9a68';   // 소나무
+const SERIF = "'Noto Serif CJK KR','AppleMyungjo','Nanum Myeongjo',serif";
+const SANSK = "'Noto Sans CJK KR','Apple SD Gothic Neo',sans-serif";
+const nm = v => Math.round(v * 100) / 100;
+
+/* 둥근 5장 꽃잎 꽃 */
+function blossom(cx, cy, r, fill, core, rot){
+  let s = '';
+  for(let i = 0; i < 5; i++)
+    s += `<ellipse cx="0" cy="${nm(-r * 0.5)}" rx="${nm(r * 0.4)}" ry="${nm(r * 0.5)}" fill="${fill}" transform="rotate(${nm(i * 72 + (rot || 0))})"/>`;
+  return `<g transform="translate(${nm(cx)} ${nm(cy)})">${s}<circle r="${nm(r * 0.27)}" fill="${core}"/></g>`;
+}
+/* 소나무 잎 뭉치 (부챗살) */
+function needleTuft(cx, cy, len, ang, fill){
+  let s = '';
+  for(let i = 0; i < 7; i++){
+    const a = (ang + (i - 3) * 13) * Math.PI / 180;
+    const L = len * (1 - Math.abs(i - 3) * 0.09);
+    const bx = Math.cos(a) * L, by = Math.sin(a) * L;
+    const px = Math.cos(a + Math.PI / 2) * len * 0.17, py = Math.sin(a + Math.PI / 2) * len * 0.17;
+    s += `<path d="M0 0 L${nm(bx + px)} ${nm(by + py)} L${nm(bx * 0.99)} ${nm(by * 0.99)} L${nm(bx - px)} ${nm(by - py)} Z" fill="${fill}"/>`;
   }
-  s += `<circle cx="${cx}" cy="${cy}" r="${(r*0.24).toFixed(2)}" fill="${core}"/></g>`;
+  return `<g transform="translate(${nm(cx)} ${nm(cy)})">${s}</g>`;
+}
+function bough(x, y, angDeg, len, s, fill){
+  const a = angDeg * Math.PI / 180;
+  const ex = x + Math.cos(a) * len, ey = y + Math.sin(a) * len;
+  let o = `<path d="M${nm(x)} ${nm(y)} Q${nm(x + Math.cos(a) * len * 0.5)} ${nm(y + Math.sin(a) * len * 0.5 - 1.6 * s)} ${nm(ex)} ${nm(ey)}" fill="none" stroke="#7d4d27" stroke-width="${nm(1.5 * s)}" stroke-linecap="round"/>`;
+  o += needleTuft(ex, ey, len * 0.78, angDeg, fill);
+  o += needleTuft(x + Math.cos(a) * len * 0.48, y + Math.sin(a) * len * 0.48, len * 0.52, angDeg - 22, fill);
+  return o;
+}
+/* 소나무 한 그루 (x0,y0 = 밑동) */
+function pineTree(x0, y0, s){
+  const top = y0 - 44 * s;
+  let o = `<path d="M${nm(x0)} ${nm(y0)} C${nm(x0 - 1.6 * s)} ${nm(y0 - 16 * s)} ${nm(x0 + 3 * s)} ${nm(y0 - 30 * s)} ${nm(x0 + 0.5 * s)} ${nm(top)}" fill="none" stroke="#7d4d27" stroke-width="${nm(3.4 * s)}" stroke-linecap="round"/>`;
+  o += bough(x0 + 0.5 * s, y0 - 33 * s, -42, 11 * s, s, PDM);
+  o += bough(x0 - 0.6 * s, y0 - 33 * s, -136, 11 * s, s, PDM);
+  o += bough(x0 + 1.4 * s, y0 - 24 * s, -14, 13 * s, s, PDL);
+  o += bough(x0 - 1.2 * s, y0 - 24 * s, -164, 13 * s, s, PDK);
+  o += bough(x0 + 1.8 * s, y0 - 14 * s, 6, 12 * s, s, PDL);
+  o += bough(x0 - 1.4 * s, y0 - 14 * s, 172, 12 * s, s, PDK);
+  o += needleTuft(x0 + 0.6 * s, top + 1.6 * s, 9.5 * s, -90, PDK);
+  o += needleTuft(x0 + 2.4 * s, top + 6 * s, 8 * s, -40, PDM);
+  o += needleTuft(x0 - 1.4 * s, top + 6 * s, 8 * s, -140, PDM);
+  return o;
+}
+/* 두루미(학) — 오른쪽으로 나는 모습 */
+function crane(cx, cy, s){
+  let o = `<g transform="translate(${nm(cx)} ${nm(cy)}) scale(${s})">`;
+  o += `<path d="M-7 0.4 L-15 -2.8 L-13.2 1 L-15.4 3.6 L-7 2.6 Z" fill="#23242b"/>`;
+  o += `<ellipse cx="0" cy="0" rx="7.6" ry="4.2" fill="#ffffff" stroke="#bda98a" stroke-width=".7"/>`;
+  o += `<path d="M-4.6 -1.2 C-5.8 -8 -1 -12.6 3.4 -12.2 C1 -7.6 0.6 -4.4 3 -1.2 Z" fill="#ffffff" stroke="#bda98a" stroke-width=".7"/>`;
+  o += `<path d="M-1.4 -11.4 C-3.6 -13.8 -6.8 -14 -9.8 -13" fill="none" stroke="#23242b" stroke-width="1.9" stroke-linecap="round"/>`;
+  o += `<path d="M5.6 -1.6 C8.8 -5 7.6 -9.6 9.6 -13" fill="none" stroke="#ffffff" stroke-width="2.7" stroke-linecap="round"/>`;
+  o += `<path d="M5.6 -1.6 C8.8 -5 7.6 -9.6 9.6 -13" fill="none" stroke="#bda98a" stroke-width=".6" stroke-linecap="round"/>`;
+  o += `<circle cx="10.2" cy="-13.9" r="2.35" fill="#ffffff" stroke="#bda98a" stroke-width=".6"/>`;
+  o += `<circle cx="10.2" cy="-15.3" r="1.05" fill="#d8392a"/>`;
+  o += `<path d="M12.3 -14 L17.2 -12.9 L12.3 -11.9 Z" fill="#e8a92b"/>`;
+  o += `<circle cx="10.7" cy="-14" r=".5" fill="#23242b"/>`;
+  o += `<path d="M-1.2 3.4 L-5.6 8.8 M1.8 3.6 L-0.8 9" stroke="#3b3b44" stroke-width=".85" stroke-linecap="round"/>`;
+  return o + `</g>`;
+}
+/* 꾀꼬리 — 가지에 앉은 노란 새 */
+function oriole(cx, cy){
+  let o = `<g transform="translate(${nm(cx)} ${nm(cy)})">`;
+  o += `<path d="M6 0.5 L13.5 5 L11.5 6 L4.5 2.6 Z" fill="#2a2118"/>`;
+  o += `<ellipse cx="0" cy="0" rx="6.6" ry="4.3" fill="#f5c531" stroke="#b8860b" stroke-width=".5"/>`;
+  o += `<circle cx="-6.2" cy="-4.4" r="3.7" fill="#f5c531" stroke="#b8860b" stroke-width=".5"/>`;
+  o += `<path d="M-9.6 -4.6 L-13.4 -3.2 L-9.5 -2.2 Z" fill="#e0621f"/>`;
+  o += `<circle cx="-7.2" cy="-5.2" r=".85" fill="#2a2118"/>`;
+  o += `<path d="M-2.5 -0.6 C0 -5 5.5 -5 8 -1 C5 1.2 0.8 0.8 -2.5 -0.6 Z" fill="#2a2118"/>`;
+  o += `<path d="M-1 3.8 L-2.4 7.4 M2.4 3.6 L2 7.4" stroke="#b8860b" stroke-width=".8" stroke-linecap="round"/>`;
+  return o + `</g>`;
+}
+/* 3월 광 — 알록달록 휘장(막) */
+function curtain(){
+  const cols = ['#d8332a', '#1f7a4a', '#e8b32c', '#2f5f96', '#7b3fa8', '#d8332a', '#1f7a4a'];
+  const w = 50 / 7;
+  let o = `<path d="M4 46 L56 46 L56 48.8 L4 48.8 Z" fill="#5d3a22"/>`;
+  o += `<circle cx="4.6" cy="47.4" r="2" fill="#8a5a2b"/><circle cx="55.4" cy="47.4" r="2" fill="#8a5a2b"/>`;
+  cols.forEach((c, i) => {
+    const x = 5 + i * w;
+    o += `<path d="M${nm(x)} 48.8 L${nm(x + w)} 48.8 L${nm(x + w)} 69 Q${nm(x + w / 2)} 74.4 ${nm(x)} 69 Z" fill="${c}"/>`;
+    o += `<path d="M${nm(x + 1.6)} 51 L${nm(x + 1.6)} 66" stroke="#fff" stroke-width="1" opacity=".3"/>`;
+  });
+  o += `<path d="M5 48.8 L55 48.8" stroke="#fff" stroke-width=".8" opacity=".4"/>`;
+  o += `<path d="M5 71.4 q5 4 10 0 q5 4 10 0 q5 4 10 0 q5 4 10 0 q5 4 10 0" fill="none" stroke="#e8b32c" stroke-width="1.1"/>`;
+  return o;
+}
+/* 등나무(흑싸리) 꽃송이 — 아래로 늘어지며 가늘어짐 */
+function wisteriaStrand(x, y, len){
+  let o = '';
+  const rows = 6;
+  for(let r = 0; r < rows; r++){
+    const t = r / (rows - 1);
+    const half = 3.6 * (1 - t * 0.72);
+    const cnt = r < 2 ? 2 : (r < 4 ? 3 : 1);
+    for(let i = 0; i < cnt; i++){
+      const ox = cnt === 1 ? 0 : (i - (cnt - 1) / 2) * half * 1.05;
+      o += `<circle cx="${nm(x + ox + Math.sin(r * 1.4 + i) * 0.8)}" cy="${nm(y + t * len)}" r="${nm(2.7 * (1 - t * 0.42))}" fill="${(r + i) % 2 ? '#8d5fc0' : '#6d43a3'}"/>`;
+    }
+  }
+  o += `<path d="M${nm(x - 2.6)} ${nm(y + 1)} q2.6 -3 5.2 0" fill="#b48ce0"/>`;
+  return o;
+}
+/* 두견새 — 날아가는 어두운 새 */
+function cuckoo(cx, cy, s){
+  let o = `<g transform="translate(${nm(cx)} ${nm(cy)}) scale(${s || 1}) rotate(-8)">`;
+  o += `<path d="M-5 -1.2 L-19 -3.8 L-17.6 0.4 L-19.6 3.4 L-5 2.4 Z" fill="#39434f"/>`;
+  o += `<path d="M-3.4 0 C-6.6 -7.4 -13 -9.6 -17.4 -7.4 C-12 -3.8 -7.4 -0.6 -4 1.4 Z" fill="#39434f"/>`;
+  o += `<path d="M-2.6 -1 C-1.4 -9.4 4.6 -13.4 10.6 -11.4 C6.4 -7 4.4 -3 4 0.6 Z" fill="#4d5a6c"/>`;
+  o += `<ellipse cx="1" cy="0.8" rx="7.4" ry="3.9" fill="#5b6779"/>`;
+  o += `<path d="M-2 2.6 h6.4 M-2.6 4 h5.4" stroke="#dfe6ea" stroke-width=".6" stroke-linecap="round"/>`;
+  o += `<circle cx="7.6" cy="-2" r="3.2" fill="#5b6779"/>`;
+  o += `<path d="M10.2 -2.2 L15 -1.4 L10.2 -0.3 Z" fill="#e0a92b"/>`;
+  o += `<circle cx="8.1" cy="-2.8" r=".75" fill="#141821"/>`;
+  return o + `</g>`;
+}
+/* 난초 꽃 */
+function irisFlower(cx, cy, s, rot){
+  let o = `<g transform="translate(${nm(cx)} ${nm(cy)}) scale(${s}) rotate(${rot || 0})">`;
+  o += `<path d="M0 1 C-5 -2 -4.4 -9 0 -11 C4.4 -9 5 -2 0 1 Z" fill="#8b5fbf"/>`;
+  o += `<path d="M-0.6 0 C-6.4 -1 -9 3.4 -6 6.6 C-2 5.6 -0.6 2.6 -0.6 0 Z" fill="#a37ccd"/>`;
+  o += `<path d="M0.6 0 C6.4 -1 9 3.4 6 6.6 C2 5.6 0.6 2.6 0.6 0 Z" fill="#a37ccd"/>`;
+  o += `<circle cx="0" cy="0.6" r="1.5" fill="#6d3f9e"/>`;
+  o += `<circle cx="0" cy="0.6" r=".7" fill="#f6e2a8"/>`;
+  return o + `</g>`;
+}
+/* 난초 포기 */
+function orchid(cx, cy, s){
+  let o = `<g transform="translate(${nm(cx)} ${nm(cy)}) scale(${s})">`;
+  o += `<path d="M0 14 C-9 6 -12 -4 -5 -14" fill="none" stroke="${PDM}" stroke-width="2.3" stroke-linecap="round"/>`;
+  o += `<path d="M0 14 C9 8 14 -2 10 -14" fill="none" stroke="${PDL}" stroke-width="2.1" stroke-linecap="round"/>`;
+  o += `<path d="M0 14 C-2 2 -1 -8 0 -15" fill="none" stroke="${PDK}" stroke-width="1.8" stroke-linecap="round"/>`;
+  o += irisFlower(-4, -4, 1.05, -12);
+  o += irisFlower(5, -10, .85, 14);
+  return o + `</g>`;
+}
+/* 팔교(다리) + 물결 */
+function bridge(x1, y1, x2, y2, s){
+  let o = `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="#8a5a2b" stroke-width="${3.8 * s}" stroke-linecap="round"/>`;
+  o += `<path d="M${x1} ${y1 - 8 * s} L${x2} ${y2 - 8 * s}" stroke="#a86f36" stroke-width="${2 * s}" stroke-linecap="round"/>`;
+  o += `<path d="M${x1} ${y1 - 4 * s} L${x2} ${y2 - 4 * s}" stroke="#a86f36" stroke-width="${1.2 * s}" stroke-linecap="round"/>`;
+  [0, 0.34, 0.67, 1].forEach(t => {
+    const px = x1 + (x2 - x1) * t, py = y1 + (y2 - y1) * t;
+    o += `<path d="M${nm(px)} ${nm(py - 8 * s)} L${nm(px)} ${nm(py + 1.4 * s)}" stroke="#8a5a2b" stroke-width="${2.1 * s}" stroke-linecap="round"/>`;
+  });
+  o += `<path d="M${x1 + 1} ${y1 + 4.4 * s} q${(x2 - x1) * 0.25} -3 ${(x2 - x1) * 0.5} 0 t${(x2 - x1) * 0.5} 0" fill="none" stroke="#4a90b8" stroke-width="1.4" stroke-linecap="round"/>`;
+  return o;
+}
+/* 모란 */
+function peony(cx, cy, r){
+  let o = `<g transform="translate(${nm(cx)} ${nm(cy)})">`;
+  for(let i = 0; i < 8; i++)
+    o += `<ellipse cx="0" cy="${nm(-r * 0.6)}" rx="${nm(r * 0.33)}" ry="${nm(r * 0.45)}" fill="#cf3a45" transform="rotate(${i * 45})"/>`;
+  for(let i = 0; i < 6; i++)
+    o += `<ellipse cx="0" cy="${nm(-r * 0.33)}" rx="${nm(r * 0.3)}" ry="${nm(r * 0.34)}" fill="#e2686f" transform="rotate(${i * 60 + 25})"/>`;
+  o += `<circle r="${nm(r * 0.3)}" fill="#f0a1a5"/>`;
+  o += `<circle r="${nm(r * 0.13)}" fill="#e8b83c"/>`;
+  return o + `</g>`;
+}
+/* 노란 나비 */
+function butterfly(cx, cy){
+  let o = `<g transform="translate(${nm(cx)} ${nm(cy)})">`;
+  o += `<ellipse cx="-4" cy="-2.8" rx="4.2" ry="3.6" fill="#f2c844" stroke="#2a2118" stroke-width=".7" transform="rotate(-18 -4 -2.8)"/>`;
+  o += `<ellipse cx="4" cy="-2.8" rx="4.2" ry="3.6" fill="#f2c844" stroke="#2a2118" stroke-width=".7" transform="rotate(18 4 -2.8)"/>`;
+  o += `<ellipse cx="-3" cy="2.8" rx="2.9" ry="2.4" fill="#e8a92b" stroke="#2a2118" stroke-width=".6"/>`;
+  o += `<ellipse cx="3" cy="2.8" rx="2.9" ry="2.4" fill="#e8a92b" stroke="#2a2118" stroke-width=".6"/>`;
+  o += `<path d="M0 -5.4 L0 5.4" stroke="#2a2118" stroke-width="1.2" stroke-linecap="round"/>`;
+  o += `<path d="M0 -5.4 C-2 -8 -3.4 -9 -4.4 -9.4 M0 -5.4 C2 -8 3.4 -9 4.4 -9.4" fill="none" stroke="#2a2118" stroke-width=".6"/>`;
+  return o + `</g>`;
+}
+/* 멧돼지 — 왼쪽을 보는 모습 */
+function boar(cx, cy, s){
+  let o = `<g transform="translate(${nm(cx)} ${nm(cy)}) scale(${s || 1})">`;
+  o += `<path d="M-6 6 L-6.8 11 M-1 6.4 L-0.6 11 M4.6 6.2 L5.6 11 M9 5.4 L10 10.6" stroke="#4a3018" stroke-width="1.4" stroke-linecap="round"/>`;
+  o += `<ellipse cx="0.6" cy="0.6" rx="9.6" ry="5.8" fill="#6b4526"/>`;
+  o += `<path d="M-8 -3.4 L-6.4 -5.4 L-4.8 -3.6 L-3 -5.6 L-1.2 -3.8 L0.8 -5.6 L2.6 -3.8 L4.6 -5.4 L6.2 -3.6 L8.4 -5 L9 -3.2" fill="none" stroke="#38210f" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>`;
+  o += `<ellipse cx="-8.8" cy="2.2" rx="4.8" ry="4.1" fill="#6b4526"/>`;
+  o += `<path d="M-13 2.8 L-15.2 4.8 L-11.8 5.2 Z" fill="#f4ead0"/>`;
+  o += `<path d="M-11.8 -1.4 L-13.6 -4.6 L-9.8 -3.2 Z" fill="#4a3018"/>`;
+  o += `<circle cx="-10.2" cy="-0.2" r=".9" fill="#1c1109"/>`;
+  o += `<circle cx="-13.6" cy="1.8" r="1.2" fill="#38210f"/>`;
+  o += `<path d="M9 -.6 q3.4 -2.6 3.2 0.6" fill="none" stroke="#38210f" stroke-width="1.2" stroke-linecap="round"/>`;
+  return o + `</g>`;
+}
+/* 국화 */
+function chrys(cx, cy, r){
+  let o = `<g transform="translate(${nm(cx)} ${nm(cy)})">`;
+  for(let i = 0; i < 14; i++)
+    o += `<ellipse cx="0" cy="${nm(-r * 0.66)}" rx="${nm(r * 0.18)}" ry="${nm(r * 0.4)}" fill="#f0c040" transform="rotate(${nm(i * 360 / 14)})"/>`;
+  for(let i = 0; i < 10; i++)
+    o += `<ellipse cx="0" cy="${nm(-r * 0.35)}" rx="${nm(r * 0.17)}" ry="${nm(r * 0.26)}" fill="#f7dc7c" transform="rotate(${nm(i * 36 + 18)})"/>`;
+  o += `<circle r="${nm(r * 0.2)}" fill="#c98f1d"/>`;
+  return o + `</g>`;
+}
+/* '壽' 술잔 */
+function sakeCup(cx, cy, s){
+  let o = `<g transform="translate(${nm(cx)} ${nm(cy)}) scale(${s || 1})">`;
+  o += `<path d="M-9.6 -4 L9.6 -4 L6.6 7 Q0 10.4 -6.6 7 Z" fill="#c8332a" stroke="#8f1f18" stroke-width=".8"/>`;
+  o += `<ellipse cx="0" cy="-4" rx="9.6" ry="2.9" fill="#e2604f" stroke="#8f1f18" stroke-width=".7"/>`;
+  o += `<ellipse cx="0" cy="-4" rx="7" ry="1.7" fill="#a3241c"/>`;
+  o += `<text x="0" y="5" text-anchor="middle" font-family="${SERIF}" font-size="8.6" font-weight="700" fill="#f6dc9a">壽</text>`;
+  return o + `</g>`;
+}
+/* 단풍잎 — 톱니 5갈래 */
+function mapleLeaf(cx, cy, r, rot){
+  let o = `<g transform="translate(${nm(cx)} ${nm(cy)}) rotate(${rot || 0})">`;
+  o += `<path d="M0 12 L0 2" stroke="#7a3a1c" stroke-width="1.8" stroke-linecap="round"/>`;
+  [[-108, 0.62], [-56, 0.86], [0, 1], [56, 0.86], [108, 0.62]].forEach(([ang, k]) => {
+    const L = r * k;
+    o += `<g transform="rotate(${ang})">`;
+    o += `<path d="M0 2 L${nm(-2.6)} ${nm(2 - L * 0.62)} L0 ${nm(2 - L)} L2.6 ${nm(2 - L * 0.62)} Z" fill="#d0361f"/>`;
+    o += `<path d="M0 ${nm(2 - L * 0.34)} L${nm(-3.9)} ${nm(2 - L * 0.5)} L${nm(-1.4)} ${nm(2 - L * 0.3)} Z" fill="#d0361f"/>`;
+    o += `<path d="M0 ${nm(2 - L * 0.34)} L3.9 ${nm(2 - L * 0.5)} L1.4 ${nm(2 - L * 0.3)} Z" fill="#d0361f"/>`;
+    o += `</g>`;
+  });
+  o += `<circle cx="0" cy="2" r="2.6" fill="#d0361f"/>`;
+  o += `<path d="M0 2 L0 ${nm(2 - r * 0.9)} M0 2 L${nm(-r * 0.52)} ${nm(2 - r * 0.5)} M0 2 L${nm(r * 0.52)} ${nm(2 - r * 0.5)}" stroke="#8f2312" stroke-width=".85" opacity=".45" fill="none"/>`;
+  return o + `</g>`;
+}
+/* 사슴 */
+function deer(cx, cy){
+  let o = `<g transform="translate(${nm(cx)} ${nm(cy)})">`;
+  o += `<path d="M-4.4 1 L-5.6 12 M-0.6 1 L-0.4 12 M4.4 1 L5.4 12 M8.4 0 L9.4 11.4" stroke="#8a5a2b" stroke-width="1.5" stroke-linecap="round"/>`;
+  o += `<ellipse cx="2" cy="-1.4" rx="8.6" ry="4.6" fill="#a06a35"/>`;
+  o += `<path d="M-5.4 -4 C-8.6 -7 -9.8 -10 -11.6 -12.4" fill="none" stroke="#a06a35" stroke-width="3.6" stroke-linecap="round"/>`;
+  o += `<ellipse cx="-12.6" cy="-13.6" rx="3.8" ry="2.7" fill="#a06a35" transform="rotate(-22 -12.6 -13.6)"/>`;
+  o += `<path d="M-11 -16.6 L-13.8 -21 M-13.4 -19.4 L-17 -20 M-10.4 -17.6 L-9.6 -22 M-9.8 -20.4 L-6.6 -21.4" stroke="#5d3a22" stroke-width="1.05" fill="none" stroke-linecap="round"/>`;
+  o += `<path d="M-9.8 -16.4 L-7.4 -19.6 L-6.6 -15.6 Z" fill="#8a5a2b"/>`;
+  o += `<circle cx="-14.6" cy="-13.4" r=".75" fill="#2a1a0c"/>`;
+  o += `<circle cx="-16.4" cy="-12" r="1" fill="#3f2814"/>`;
+  o += `<path d="M9.6 -2.6 L13 -5 L12 0.4 Z" fill="#f2e6c4"/>`;
+  return o + `</g>`;
+}
+/* 오동잎 — 검은 하트잎 */
+function paulowniaLeaf(cx, cy, s, rot){
+  let o = `<g transform="translate(${nm(cx)} ${nm(cy)}) scale(${s}) rotate(${rot || 0})">`;
+  o += `<path d="M0 12 C-2 5 -9 3 -10.4 -1.6 C-13.6 -9 -7.6 -15.6 0 -15.6 C7.6 -15.6 13.6 -9 10.4 -1.6 C9 3 2 5 0 12 Z" fill="#22303f"/>`;
+  o += `<path d="M0 11 L0 -13" stroke="#7d90a6" stroke-width=".9" opacity=".85"/>`;
+  o += `<path d="M0 6 L-5.6 -1.4 M0 6 L5.6 -1.4 M0 0 L-6.4 -6.6 M0 0 L6.4 -6.6" stroke="#7d90a6" stroke-width=".75" opacity=".7" fill="none"/>`;
+  o += `<path d="M0 11 L0 16" stroke="#3b4a3a" stroke-width="1.6" stroke-linecap="round"/>`;
+  return o + `</g>`;
+}
+/* 봉황 */
+function phoenix(cx, cy, s){
+  let o = `<g transform="translate(${nm(cx)} ${nm(cy)}) scale(${s})">`;
+  o += `<path d="M-2 4 C-11 7 -14.5 16 -11.5 22" fill="none" stroke="#3f8f7a" stroke-width="2.7" stroke-linecap="round"/>`;
+  o += `<path d="M0 4.5 C-7 10 -7.5 18 -4.5 23.5" fill="none" stroke="#c8332a" stroke-width="2.7" stroke-linecap="round"/>`;
+  o += `<path d="M2 4.5 C-1 12 2 18 5.5 22" fill="none" stroke="#e0a13c" stroke-width="2.3" stroke-linecap="round"/>`;
+  o += `<path d="M0 -2 C-8.4 -6.4 -14.6 -16.6 -9.4 -22.6 C-5.4 -16.4 -2 -10 2.2 -4 Z" fill="#e8821f"/>`;
+  o += `<path d="M2.2 -2 C9.4 -8.4 13.4 -18.6 8.4 -23.4 C4.2 -15.4 2 -8 1 -3 Z" fill="#d8492a"/>`;
+  o += `<path d="M-6 -10 L-11.4 -13.4 M-2.4 -7 L-6.8 -12.4 M5 -8 L8.6 -13.4 M2 -12 L4.6 -17" stroke="#f6c46a" stroke-width="1" fill="none"/>`;
+  o += `<ellipse cx="1.6" cy="2" rx="7.4" ry="5.8" fill="#e0a13c"/>`;
+  o += `<path d="M-3 5.4 q4.6 2.8 9.2 0" stroke="#b5761f" stroke-width=".9" fill="none"/>`;
+  o += `<path d="M6.2 0 C9.4 -4.2 10.4 -7.4 12.8 -9.8" fill="none" stroke="#e0a13c" stroke-width="3.4" stroke-linecap="round"/>`;
+  o += `<circle cx="13.4" cy="-10.8" r="3.4" fill="#e0a13c"/>`;
+  o += `<path d="M13.6 -14 L17.2 -16.6 L15.8 -12 Z" fill="#c8332a"/>`;
+  o += `<path d="M16.6 -10.8 L20.8 -9.4 L16.6 -8.4 Z" fill="#e8b13c"/>`;
+  o += `<circle cx="14.2" cy="-11.4" r=".8" fill="#1c1109"/>`;
+  return o + `</g>`;
+}
+/* 빗줄기 */
+function rainLines(op){
+  let o = `<g stroke="#7fa3bb" stroke-width="1.05" stroke-linecap="round" opacity="${op}">`;
+  [[8, 15], [18, 12], [28, 17], [38, 12], [48, 16], [12, 28], [24, 26], [46, 30], [16, 42], [50, 44], [26, 38], [36, 48], [10, 55], [44, 60]]
+    .forEach(([x, y]) => { o += `<path d="M${x} ${y} l-3 6.8"/>`; });
+  return o + `</g>`;
+}
+/* 버드나무 — 늘어진 가지 */
+function willow(cx, topY, s){
+  let o = `<g transform="translate(${nm(cx)} ${nm(topY)}) scale(${s})">`;
+  o += `<path d="M-15 0 Q0 -5 15 0" fill="none" stroke="${BR}" stroke-width="2.2" stroke-linecap="round"/>`;
+  const strands = [[-13, 0, 32], [-7, -1, 40], [0, -2, 36], [7, -1, 38], [13, 0, 30]];
+  strands.forEach(([x, dy, len]) => {
+    o += `<path d="M${x} ${dy} C${nm(x - 4)} ${nm(dy + len * 0.4)} ${nm(x + 4)} ${nm(dy + len * 0.7)} ${nm(x - 1)} ${nm(dy + len)}" fill="none" stroke="#3f8f5a" stroke-width="1.1"/>`;
+    for(let i = 1; i <= 5; i++){
+      const t = i / 5.6;
+      o += `<ellipse cx="${nm(x + Math.sin(t * 6) * 2.6)}" cy="${nm(dy + len * t)}" rx="2.3" ry="1.3" fill="#4aa06a" transform="rotate(${nm(t * 100)} ${nm(x)} ${nm(dy + len * t)})"/>`;
+    }
+  });
+  return o + `</g>`;
+}
+/* 제비 */
+function swallow(cx, cy, s){
+  let o = `<g transform="translate(${nm(cx)} ${nm(cy)}) scale(${s}) rotate(-10)">`;
+  o += `<path d="M-2 0 C-9 -4.6 -16 -4 -18 1 C-13 1 -8 1.6 -2 2.6 Z" fill="#2b3646"/>`;
+  o += `<path d="M2 0 C9 -4.6 16 -4 18 1 C13 1 8 1.6 2 2.6 Z" fill="#2b3646"/>`;
+  o += `<ellipse cx="0" cy="1" rx="4.4" ry="2.4" fill="#e9eef2"/>`;
+  o += `<circle cx="-3.6" cy="-0.6" r="2.2" fill="#2b3646"/>`;
+  o += `<path d="M-5.6 -1.2 L-8 -0.4 L-5.4 0.4 Z" fill="#8a5a2b"/>`;
+  o += `<path d="M0 3 L-1.6 8.4 M0 3 L1.8 8.4" stroke="#2b3646" stroke-width="1.1" stroke-linecap="round"/>`;
+  return o + `</g>`;
+}
+/* 비 오는 날 — 우산 쓴 선비 (카드 고정 좌표) */
+function rainGwang(){
+  let o = '';
+  // 우산
+  o += `<path d="M18 24 Q34 6 50 24 Q42 20 34 20 Q26 20 18 24 Z" fill="#3f6478"/>`;
+  o += `<path d="M18 24 Q34 6 50 24" fill="none" stroke="#1d2f39" stroke-width="1.6"/>`;
+  o += `<path d="M18 24 q4 3 8 0 q4 3 8 0 q4 3 8 0 q4 3 8 0" fill="none" stroke="#1d2f39" stroke-width="1"/>`;
+  o += `<path d="M34 7 L18 24 M34 7 L26 20.6 M34 7 L42 20.6 M34 7 L50 24" stroke="#9dbccd" stroke-width=".75" fill="none"/>`;
+  o += `<circle cx="34" cy="6.4" r="1.7" fill="#1d2f39"/>`;
+  // 우산 자루
+  o += `<path d="M35.2 19 L38.4 44" stroke="#5a3b22" stroke-width="1.5"/>`;
+  // 선비
+  o += `<path d="M28 36 L21 54 L35 54 Z" fill="#dbe6ec" stroke="#a9bcc6" stroke-width=".6"/>`;
+  o += `<path d="M28 36 L25.4 45 L30.6 45 Z" fill="#b9cdd8"/>`;
+  o += `<path d="M21 47 L35 47" stroke="#9fb2bd" stroke-width="1.1"/>`;
+  o += `<circle cx="28" cy="32" r="4" fill="#f0d9b5" stroke="#c9a87a" stroke-width=".5"/>`;
+  o += `<circle cx="26.6" cy="31.6" r=".6" fill="#3a2a1a"/><circle cx="29.4" cy="31.6" r=".6" fill="#3a2a1a"/>`;
+  o += `<path d="M26.8 33.8 Q28 35 29.2 33.8" stroke="#b07a5a" stroke-width=".65" fill="none"/>`;
+  // 갓
+  o += `<path d="M20.6 29.6 L35.4 29.6 L34 26.8 L22 26.8 Z" fill="#232b33"/>`;
+  o += `<path d="M24.6 26.8 L31.4 26.8 L30.4 22 L25.6 22 Z" fill="#232b33"/>`;
+  // 다리
+  o += `<path d="M26 54 L25 61 M30 54 L31 61" stroke="#8a8f95" stroke-width="1.6" stroke-linecap="round"/>`;
+  // 손
+  o += `<circle cx="38.2" cy="43" r="2" fill="#f0d9b5" stroke="#c9a87a" stroke-width=".5"/>`;
+  return o;
+}
+/* 물의 소용돌이 */
+function swirl(cx, cy, sc){
+  let o = `<g transform="translate(${nm(cx)} ${nm(cy)}) scale(${sc})" fill="none" stroke="#5b7a92" stroke-width="2" stroke-linecap="round">`;
+  o += `<path d="M-13 2 C-13 -6.4 -3.6 -9.6 2.4 -5.4 C7.4 -1.8 5.2 4.4 -0.8 4.8 C-5.4 5 -7.4 1.8 -5.8 -1.4"/>`;
+  o += `<path d="M-16 9 C-16 15 -9.6 18 -3.6 16"/>`;
+  o += `<path d="M4 14 q4 -3 8 0 t8 0" stroke-width="1.4"/>`;
+  return o + `</g>`;
+}
+
+/* ── 12달 장면 ── */
+function scene1(kind){
+  if(kind === 'gwang'){
+    return `<circle cx="39" cy="23" r="11.6" fill="#d8392a"/>`
+      + `<circle cx="39" cy="23" r="11.6" fill="none" stroke="#f4b294" stroke-width="1.1" opacity=".6"/>`
+      + `<circle cx="39" cy="23" r="7.2" fill="#e85533" opacity=".55"/>`
+      + pineTree(13, 67, 0.92) + crane(41, 50, 1);
+  }
+  return pineTree(30, 71, 1.2);
+}
+function scene2(kind){
+  let s = `<path d="M5 71 C13 57 16 45 28 33 C36 26 42 20 53 14" fill="none" stroke="${BR}" stroke-width="2.6" stroke-linecap="round"/>`;
+  s += `<path d="M19 43 C25 39 31 41 36 45" fill="none" stroke="${BR}" stroke-width="1.7" stroke-linecap="round"/>`;
+  s += `<path d="M33 28 C37 31 41 35 46 35" fill="none" stroke="${BR}" stroke-width="1.4" stroke-linecap="round"/>`;
+  s += blossom(11, 59, 6.6, '#d9526f', '#fbe3ea', 12);
+  s += blossom(29, 47, 7, '#d9526f', '#fbe3ea', 32);
+  s += blossom(47, 21, 6.2, '#d9526f', '#fbe3ea', 4);
+  s += blossom(24, 31, 4.6, '#ee94aa', '#fdf0f4', 22);
+  s += `<circle cx="7" cy="45" r="2.5" fill="#c33b57"/><circle cx="43" cy="41" r="2.3" fill="#c33b57"/>`;
+  if(kind === 'yeol') s += oriole(36, 55);
   return s;
 }
-function sprig(cx, cy, r, fill){
-  let s = '<g>';
-  for(let i=0;i<5;i++){
-    const a = (i*72 - 90) * Math.PI / 180;
-    s += `<circle cx="${(cx+Math.cos(a)*r).toFixed(2)}" cy="${(cy+Math.sin(a)*r).toFixed(2)}" r="${(r*0.55).toFixed(2)}" fill="${fill}" opacity=".9"/>`;
+function scene3(kind){
+  if(kind === 'gwang'){
+    let s = `<path d="M6 43 C14 37 22 32 32 28 C40 25 46 22 54 18" fill="none" stroke="${BR}" stroke-width="2.2" stroke-linecap="round"/>`;
+    s += `<path d="M26 31 C30 37 24 39 20 42" fill="none" stroke="${BR}" stroke-width="1.5"/>`;
+    s += blossom(12, 37, 6.2, '#ec7ea0', '#fdeaf0', 15);
+    s += blossom(28, 29, 5.8, '#ec7ea0', '#fdeaf0', 40);
+    s += blossom(45, 20, 5.4, '#f6a8bf', '#fdeaf0', 5);
+    s += blossom(20, 21, 4.2, '#f6a8bf', '#fdeaf0', 25);
+    return s + curtain();
   }
-  s += `<circle cx="${cx}" cy="${cy}" r="${(r*0.34).toFixed(2)}" fill="#f2d98d"/></g>`;
+  let s = `<path d="M5 71 C15 59 22 48 34 39 C42 33 48 28 54 23" fill="none" stroke="${BR}" stroke-width="2.4" stroke-linecap="round"/>`;
+  s += `<path d="M26 46 C30 52 24 55 20 58" fill="none" stroke="${BR}" stroke-width="1.5"/>`;
+  s += blossom(11, 60, 6.6, '#ec7ea0', '#fdeaf0', 15);
+  s += blossom(29, 45, 6.4, '#ec7ea0', '#fdeaf0', 40);
+  s += blossom(46, 28, 5.8, '#f6a8bf', '#fdeaf0', 5);
+  s += blossom(23, 33, 4.4, '#f6a8bf', '#fdeaf0', 25);
   return s;
 }
-/* 각 월의 상징 그림 (원점 = 카드 중앙) */
-function motif(m){
+function scene4(kind){
+  let s = `<path d="M9 15 C14 27 12 39 17 51 M26 13 C25 25 28 37 26 49 M41 15 C43 25 40 33 42 43" fill="none" stroke="${BR}" stroke-width="1.4" stroke-linecap="round"/>`;
+  s += `<path d="M16 27 C22 25 28 27 34 23" fill="none" stroke="${BR}" stroke-width="1.1"/>`;
+  s += `<path d="M31 20 C35 22 38 26 41 29" fill="none" stroke="${BR}" stroke-width="1"/>`;
+  s += wisteriaStrand(9, 17, 28) + wisteriaStrand(22, 15, 32) + wisteriaStrand(36, 17, 25) + wisteriaStrand(45, 25, 15);
+  if(kind === 'yeol') s += cuckoo(36, 55, 0.95);
+  return s;
+}
+function scene5(kind){
+  if(kind === 'yeol'){
+    let s = `<path d="M4 66 q6 -4.4 12 0 t12 0 t12 0 t12 0" fill="none" stroke="#4a90b8" stroke-width="1.7" stroke-linecap="round"/>`;
+    s += `<path d="M9 71 q6 -4.4 12 0 t12 0 t12 0" fill="none" stroke="#7fb4cf" stroke-width="1.3" stroke-linecap="round"/>`;
+    s += bridge(29, 62, 57, 53, 1);
+    return s + orchid(18, 50, 0.98);
+  }
+  let s = `<path d="M3 68 q6 -4 12 0 t12 0 t12 0 t12 0" fill="none" stroke="#4a90b8" stroke-width="1.6" stroke-linecap="round"/>`;
+  s += orchid(30, 60, 1.28);
+  return s;
+}
+function scene6(kind){
+  let s = `<path d="M28 63 C26 55 28 47 30 40" fill="none" stroke="${PDM}" stroke-width="2.2"/>`;
+  s += `<path d="M30 57 C22 55 16 59 13 65 C20 67 27 63 30 57 Z" fill="${PDM}"/>`;
+  s += `<path d="M31 55 C38 53 46 57 50 63 C42 65 34 61 31 55 Z" fill="${PDL}"/>`;
+  s += peony(28, 39, 13);
+  if(kind === 'yeol') s += butterfly(45, 21);
+  return s;
+}
+function cloverLeaf(x, y, rot, sc, fill){
+  return `<g transform="translate(${nm(x)} ${nm(y)}) rotate(${rot}) scale(${sc})"><path d="M0 0 C-2.8 -2.4 -3 -6.4 0 -9 C3 -6.4 2.8 -2.4 0 0 Z" fill="${fill}"/><path d="M0 0 L0 -8" stroke="#8e2857" stroke-width=".5" opacity=".7"/></g>`;
+}
+function scene7(kind){
+  let s = `<path d="M10 15 C14 31 12 47 14 65 M24 17 C27 31 25 47 26 61" fill="none" stroke="${BR}" stroke-width="1.8" stroke-linecap="round"/>`;
+  [[10, 25], [20, 27], [11, 33], [22, 35], [12, 41], [23, 43], [13, 49], [24, 51], [14, 57], [25, 58]].forEach(([x, y], i) => {
+    s += `<path d="M${x - 4} ${y} h8" stroke="${BR}" stroke-width=".8" opacity=".7"/>`;
+    s += cloverLeaf(x - 3.6, y, -60, 1, i % 2 ? '#c33f7a' : '#d24b86');
+    s += cloverLeaf(x + 3.8, y - 0.8, 60, 1, i % 2 ? '#dc5b95' : '#c33f7a');
+  });
+  if(kind === 'yeol') s += boar(36, 57, 1.18);
+  return s;
+}
+function scene8(kind){
+  const mtn = y => `<path d="M0 ${y + 2} C7 ${y - 8} 13 ${y - 1} 20 ${y - 7} C27 ${y - 13} 33 ${y - 3} 40 ${y - 9} C48 ${y - 15} 54 ${y - 5} 60 ${y - 9} L60 80 L0 80 Z" fill="#1b1f2a"/>`;
+  if(kind === 'gwang'){
+    return `<circle cx="31" cy="29" r="13.4" fill="#f6d24a"/>`
+      + `<circle cx="31" cy="29" r="13.4" fill="none" stroke="${GOLD_LINE}" stroke-width="1"/>`
+      + `<circle cx="26" cy="24" r="3.4" fill="#f9e08c" opacity=".7"/><circle cx="36" cy="33" r="2.4" fill="#f9e08c" opacity=".7"/>`
+      + mtn(56);
+  }
+  if(kind === 'yeol'){
+    let s = mtn(58);
+    [[13, 32, 1.7], [29, 21, 2], [45, 31, 1.7]].forEach(([x, y, sc]) => {
+      s += `<g transform="translate(${x} ${y}) scale(${sc})" fill="none" stroke="#23262f" stroke-width="1.5" stroke-linecap="round"><path d="M-6 0 Q-3 -4.6 0 -0.8 Q3 -4.6 6 0"/></g>`;
+    });
+    return s;
+  }
+  return mtn(48);
+}
+function scene9(kind){
+  let s = `<path d="M26 61 C22 53 22 45 26 37" fill="none" stroke="${PDM}" stroke-width="2.2"/>`;
+  s += `<path d="M26 57 C18 55 12 59 10 65 C18 67 24 63 26 57 Z" fill="${PDM}"/>`;
+  s += `<path d="M27 53 C34 51 42 55 45 61 C37 63 29 59 27 53 Z" fill="${PDL}"/>`;
+  s += chrys(24, 36, 13);
+  if(kind === 'yeol') s += sakeCup(44, 60, 1.15);
+  return s;
+}
+function scene10(kind){
+  let s = `<path d="M15 20 C13 27 16 32 20 37" fill="none" stroke="${BR}" stroke-width="1.7" stroke-linecap="round"/>`;
+  s += mapleLeaf(15, 27, 14, -12);
+  s += mapleLeaf(45, 20, 10, 24);
+  if(kind === 'yeol') s += deer(35, 59);
+  return s;
+}
+function scene11(kind){
+  let s = paulowniaLeaf(8, 32, 0.72, -28) + paulowniaLeaf(52, 26, 0.66, 26);
+  if(kind === 'gwang') s += phoenix(30, 42, 1.12);
+  else {
+    s += paulowniaLeaf(30, 48, 0.78, 0);
+    s += `<circle cx="30" cy="20" r="1.9" fill="#9b7ad0"/><circle cx="26" cy="24" r="1.6" fill="#7b5ab0"/><circle cx="34" cy="24" r="1.6" fill="#7b5ab0"/><circle cx="30" cy="25.6" r="1.4" fill="#b48ce0"/>`;
+  }
+  return s;
+}
+function scene12(kind){
+  if(kind === 'gwang') return willow(9, 11, 0.72) + rainGwang();
+  if(kind === 'pi2') return willow(22, 11, 0.9) + swirl(38, 50, 1);
+  if(kind === 'pi') return willow(26, 14, 1.1);
+  return willow(12, 12, 0.85) + swallow(38, 30, 1.05);
+}
+function sceneOf(m, kind){
   switch(m){
-    case 1: // 송학: 소나무
-      return `<path d="M0 18 L0 -4" stroke="#6b4a2f" stroke-width="2.4" stroke-linecap="round"/>
-        <path d="M-15 5 L0 -13 L15 5 Z" fill="#2b6248"/>
-        <path d="M-12 -2 L0 -16 L12 -2 Z" fill="#367a58"/>
-        <path d="M-8 -10 L0 -21 L8 -10 Z" fill="#4a9670"/>`;
-    case 2: // 매조: 홍매
-      return `<path d="M-16 13 Q-8 2 -2 0 Q8 -3 16 -12" fill="none" stroke="#6b4a2f" stroke-width="1.8" stroke-linecap="round"/>
-        ${flower(-8, 7, 5, '#c43a44', '#f7e2a2')}
-        ${flower(5, -1, 4.6, '#d5494f', '#f7e2a2')}
-        ${flower(14, -11, 3.8, '#e2686c', '#f7e2a2')}`;
-    case 3: // 벚꽃
-      return `<path d="M-14 12 Q-4 2 10 -10" fill="none" stroke="#6b4a2f" stroke-width="1.6"/>
-        ${flower(-9, 5, 5.4, '#e98fa4', '#fff2d4')}
-        ${flower(4, -2, 4.8, '#f2a7b6', '#fff2d4')}
-        ${flower(12, -9, 3.6, '#f7c3cd', '#fff2d4')}
-        <circle cx="-2" cy="12" r="2" fill="#e98fa4"/>`;
-    case 4: // 흑싸리: 등나무
-      return `<path d="M-10 -16 Q-12 0 -9 12 M0 -16 Q1 0 3 14 M10 -16 Q12 0 9 10" fill="none" stroke="#5c4a2e" stroke-width="1.3"/>
-        ${[[-10,-8],[-8,0],[-11,6],[-7,12],[0,-10],[3,-2],[1,6],[4,12],[10,-6],[12,2],[8,9]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3===0?3:2.4}" fill="#7a5aa8" opacity=".85"/>`).join('')}
-        <path d="M-16 14 Q-6 8 4 14" fill="none" stroke="#3f7d59" stroke-width="2"/>`;
-    case 5: // 난초: 붓꽃
-      return `<path d="M0 16 Q-2 2 0 -14" stroke="#3f7d59" stroke-width="1.8" fill="none"/>
-        <path d="M0 14 Q-12 4 -14 12" stroke="#3f7d59" stroke-width="2" fill="none"/>
-        <path d="M0 14 Q12 2 15 10" stroke="#3f7d59" stroke-width="2" fill="none"/>
-        <path d="M0 -16 Q7 -8 4 2 Q0 -1 -4 2 Q-7 -8 0 -16 Z" fill="#6f52a3"/>
-        <path d="M-9 -8 Q-2 -6 -1 0 Q-7 0 -9 -8 Z" fill="#8b6cc4"/>
-        <path d="M9 -8 Q2 -6 1 0 Q7 0 9 -8 Z" fill="#8b6cc4"/>`;
-    case 6: // 모란
-      return `<path d="M-16 16 Q-4 10 6 16" fill="none" stroke="#3f7d59" stroke-width="2"/>
-        <circle cx="0" cy="-2" r="12" fill="#c94b52" opacity=".9"/>
-        ${flower(0, -2, 13, '#e58e93', '#f6d98e')}
-        <circle cx="0" cy="-2" r="4.2" fill="#c0392f"/>
-        <circle cx="-3" cy="-4" r="1.2" fill="#f7e2a2"/>`;
-    case 7: // 홍싸리
-      return `<path d="M-14 14 Q-4 4 2 -10 Q6 -16 12 -18" fill="none" stroke="#5c4a2e" stroke-width="1.6"/>
-        <path d="M-4 10 Q-10 2 -14 -2" fill="none" stroke="#5c4a2e" stroke-width="1.2"/>
-        ${[[-11,4],[-7,-4],[-2,-10],[3,-4],[6,4],[11,-12],[-13,-4],[4,-16]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%2?2.4:3}" fill="#c94b8a" opacity=".88"/>`).join('')}`;
-    case 8: // 공산명월
-      return `<circle cx="2" cy="-4" r="13" fill="#f2e3bd"/>
-        <circle cx="2" cy="-4" r="13" fill="none" stroke="#d8c393" stroke-width=".8"/>
-        <circle cx="-3" cy="-8" r="2" fill="#e6d3a8"/><circle cx="7" cy="-1" r="1.4" fill="#e6d3a8"/>
-        <path d="M-18 16 Q-8 10 0 15 Q9 9 18 15" fill="none" stroke="#2b6248" stroke-width="2"/>
-        <path d="M-12 18 Q-10 12 -8 17 M6 18 Q8 12 10 17" stroke="#2b6248" stroke-width="1.4" fill="none"/>`;
-    case 9: // 국화
-      return `<g transform="translate(0 -2)">
-        ${[0,45,90,135].map(r=>`<ellipse cx="0" cy="0" rx="6" ry="14" fill="#e8b74a" transform="rotate(${r})" opacity=".85"/>`).join('')}
-        ${[22,67,112,157].map(r=>`<ellipse cx="0" cy="0" rx="4" ry="11" fill="#f0cf72" transform="rotate(${r})" opacity=".9"/>`).join('')}
-        <circle cx="0" cy="0" r="4.5" fill="#b5761f"/></g>
-        <path d="M0 16 Q2 22 0 24" stroke="#3f7d59" stroke-width="2"/>`;
-    case 10: // 단풍
-      return `<path d="M0 -18 L3 -9 L9 -13 L7 -5 L15 -6 L10 0 L17 4 L8 6 L11 14 L4 10 L0 18 L-4 10 L-11 14 L-8 6 L-17 4 L-10 0 L-15 -6 L-7 -5 L-9 -13 L-3 -9 Z" fill="#c0392f"/>
-        <path d="M0 -16 L0 16 M-7 2 L-2 6 M7 2 L2 6" stroke="#8f2a22" stroke-width="1" opacity=".65"/>`;
-    case 11: // 오동
-      return `<path d="M-14 14 Q-4 6 4 12 Q12 4 16 10" fill="none" stroke="#3f7d59" stroke-width="2.4"/>
-        <path d="M-10 8 Q-16 -2 -12 -10 Q-4 -8 -6 2 Z" fill="#4a9670"/>
-        <path d="M8 6 Q16 0 14 -8 Q6 -6 6 2 Z" fill="#367a58"/>
-        <path d="M-2 -10 Q-6 -18 0 -20 Q6 -18 2 -10 Z" fill="#7a5aa8"/>
-        ${[[-8,-4],[6,-2],[0,-13]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#9b7ad0" opacity=".9"/>`).join('')}`;
-    default: // 12월 비
-      return `<path d="M-15 -12 Q-15 -18 -8 -18 Q-6 -23 1 -22 Q7 -23 8 -17 Q16 -17 15 -10 Q15 -5 8 -5 L-8 -5 Q-15 -5 -15 -12 Z" fill="#6b7f8f" opacity=".8"/>
-        <path d="M-11 -2 L-8 9 M-4 -2 L-1 9 M3 -2 L6 9 M10 -2 L13 8" stroke="#9db6c8" stroke-width="1.7" stroke-linecap="round"/>
-        <path d="M-15 15 Q-8 11 0 15 Q8 11 15 15" fill="none" stroke="#7f97a6" stroke-width="1.4"/>
-        <circle cx="-9" cy="12" r="1.4" fill="#9db6c8"/><circle cx="7" cy="12" r="1.2" fill="#9db6c8"/>`;
+    case 1: return scene1(kind);
+    case 2: return scene2(kind);
+    case 3: return scene3(kind);
+    case 4: return scene4(kind);
+    case 5: return scene5(kind);
+    case 6: return scene6(kind);
+    case 7: return scene7(kind);
+    case 8: return scene8(kind);
+    case 9: return scene9(kind);
+    case 10: return scene10(kind);
+    case 11: return scene11(kind);
+    default: return scene12(kind);
   }
 }
+
+/* 띠 (홍단/청단/초단/비띠) */
+function ribbon(m){
+  const rb = RIBBON[m];
+  const col = m === 12 ? '#b52e28' : rb === 'hong' ? '#c8332a' : rb === 'cheong' ? '#2f5f96' : '#2e7d50';
+  const label = m === 12 ? '비' : (RIBBON_NAME[rb] || '');
+  let o = `<path d="M2 63 L58 45 L58 58 L2 76 Z" fill="${col}"/>`;
+  o += `<path d="M2 63 L58 45" stroke="#ffffff" stroke-width="1" opacity=".35"/>`;
+  o += `<path d="M2 76 L58 58" stroke="#000000" stroke-width=".9" opacity=".2"/>`;
+  o += `<text x="30" y="63" text-anchor="middle" font-family="${SERIF}" font-size="7.6" font-weight="700" letter-spacing=".5" fill="#fff8e8" transform="rotate(-17.4 30 60.5)">${label}</text>`;
+  return o;
+}
+
 function cardSVG(c){
-  let g = `<svg viewBox="0 0 60 90" xmlns="http://www.w3.org/2000/svg" aria-label="${c.m}월 ${KIND_NAME[c.kind]}">`;
-  g += `<rect x=".7" y=".7" width="58.6" height="88.6" rx="6" fill="#f8f1de" stroke="#bfa97f" stroke-width="1.1"/>`;
-  g += `<rect x="2.6" y="2.6" width="54.8" height="84.8" rx="4.4" fill="none" stroke="#e2d5b8" stroke-width=".7"/>`;
-  // 종류별 바탕
-  if(c.kind === 'gwang'){
-    g += `<rect x="5" y="17" width="50" height="52" rx="4" fill="#e9c265" opacity=".38"/>`;
-    g += `<circle cx="48.5" cy="75" r="7.4" fill="#b8352e"/><text x="48.5" y="78.2" font-family="system-ui" font-size="8.2" font-weight="700" text-anchor="middle" fill="#ffe9c0">광</text>`;
-  } else if(c.kind === 'yeol'){
-    g += `<rect x="5.2" y="18" width="49.6" height="52" rx="3" fill="none" stroke="#a8845a" stroke-width=".8" opacity=".55"/>`;
-    g += `<circle cx="48.5" cy="75" r="6.6" fill="#6b563e"/><text x="48.5" y="78" font-family="system-ui" font-size="7.6" font-weight="700" text-anchor="middle" fill="#f6e6c6">열</text>`;
-  } else if(c.kind === 'tti'){
-    const col = RIBBON_COLOR[RIBBON[c.m] || 'none'];
-    g += `<path d="M3 64 L57 49 L57 61 L3 76 Z" fill="${col}"/>`;
-    g += `<path d="M3 64 L57 49" stroke="#f8f1de" stroke-width="1.1" opacity=".55"/>`;
-    g += `<path d="M3 76 L57 61" stroke="#000" stroke-width=".8" opacity=".14"/>`;
+  const m = c.m, k = c.kind, dbl = c.value === 2;
+  let g = `<svg viewBox="0 0 60 90" xmlns="http://www.w3.org/2000/svg" aria-label="${m}월 ${KIND_NAME[k]}">`;
+  // 바탕과 테두리
+  g += `<rect x=".85" y=".85" width="58.3" height="88.3" rx="5.4" fill="${PAPER}" stroke="${EDGE_RED}" stroke-width="1.7"/>`;
+  g += `<rect x="3.2" y="3.2" width="53.6" height="83.6" rx="3.6" fill="none" stroke="${INNER_LINE}" stroke-width=".7"/>`;
+  if(k === 'gwang'){
+    g += `<rect x="3.2" y="3.2" width="53.6" height="83.6" rx="3.6" fill="#f4cf7a" opacity=".28"/>`;
+    g += `<rect x="3.9" y="3.9" width="52.2" height="82.2" rx="3.1" fill="none" stroke="${GOLD_LINE}" stroke-width="1.1"/>`;
+  }
+  // 그림
+  if(k === 'tti'){
+    g += `<g transform="translate(30 32) scale(.74) translate(-30 -40)">${sceneOf(m, 'base')}</g>`;
+    g += ribbon(m);
+    if(m === 12) g += rainLines(.55);
   } else {
-    // 피: 꽃잎 점
-    g += `<rect x="4.6" y="18" width="50.8" height="54" rx="3" fill="none" stroke="#cbb98f" stroke-width=".6" opacity=".55"/>`;
-    const two = c.value === 2;
-    g += `<g opacity=".92">${two
-      ? `<circle cx="45" cy="76" r="3.4" fill="#c94b52"/><circle cx="52" cy="70" r="2.6" fill="#e08b8f"/>`
-      : `<circle cx="47" cy="75" r="3.2" fill="#c94b52"/>`}</g>`;
-    if(two) g += `<text x="45.5" y="84.5" font-family="system-ui" font-size="7" text-anchor="middle" fill="#8a3a33" font-weight="700">2</text>`;
+    g += sceneOf(m, k === 'pi' && dbl ? 'pi2' : k);
+    if(m === 12) g += rainLines(.7);
+  }
+  // 종류 표시
+  if(k === 'gwang' || k === 'yeol'){
+    g += `<circle cx="47.5" cy="77" r="8.4" fill="${PAPER}" opacity=".9"/>`;
+    if(k === 'gwang'){
+      g += `<circle cx="47.5" cy="77" r="6.9" fill="#b8231c" stroke="#f0cf82" stroke-width="1"/>`;
+      g += `<text x="47.5" y="79.7" text-anchor="middle" font-family="${SERIF}" font-size="7.9" font-weight="700" fill="#ffeec2">光</text>`;
+    } else {
+      g += `<circle cx="47.5" cy="77" r="6.2" fill="#26384d" stroke="#e8d6ae" stroke-width=".8"/>`;
+      g += `<text x="47.5" y="79.4" text-anchor="middle" font-family="${SERIF}" font-size="6.7" font-weight="700" fill="#fff2d8">열</text>`;
+    }
+  } else if(k === 'pi'){
+    g += `<circle cx="47.5" cy="77" r="7.8" fill="${PAPER}" opacity=".93"/>`;
+    if(dbl){
+      g += `<circle cx="44.4" cy="74.2" r="3.6" fill="#cf3a2f"/><circle cx="50.6" cy="79.8" r="3.6" fill="#cf3a2f"/>`;
+      g += `<circle cx="44.4" cy="74.2" r="1.2" fill="#fbe7c8"/><circle cx="50.6" cy="79.8" r="1.2" fill="#fbe7c8"/>`;
+      g += `<text x="42.6" y="85" text-anchor="middle" font-family="${SANSK}" font-size="6.2" font-weight="800" fill="#a92a22">2</text>`;
+    } else {
+      g += `<circle cx="47.5" cy="77" r="4.3" fill="#cf3a2f"/><circle cx="47.5" cy="77" r="1.5" fill="#fbe7c8"/>`;
+    }
   }
   // 월 표시
-  g += `<text x="6.4" y="13.6" font-family="Georgia,serif" font-size="10.5" font-weight="700" fill="#9c3a32">${c.m}</text>`;
-  // 상징 그림
-  if(c.kind === 'tti'){
-    g += `<g transform="translate(30 40) scale(.72)">${motif(c.m)}</g>`;
-  } else if(c.kind === 'pi'){
-    g += `<g transform="translate(30 46) scale(.86)">${motif(c.m)}</g>`;
-  } else {
-    g += `<g transform="translate(30 45)">${motif(c.m)}</g>`;
-  }
+  const wide = m > 9;
+  g += `<rect x="3.1" y="3.1" width="${wide ? 11.8 : 10}" height="9.4" rx="2.2" fill="${EDGE_RED}"/>`;
+  g += `<text x="${wide ? 9 : 8.1}" y="10.4" text-anchor="middle" font-family="${SANSK}" font-size="${wide ? 6.3 : 6.8}" font-weight="700" fill="#fdf3dc">${m}</text>`;
   g += `</svg>`;
   return g;
 }
