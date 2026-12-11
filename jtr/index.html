@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>JTR 38P 보강운동</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="JTR 보강">
+<link rel="apple-touch-icon" href="ex-squat.png">
+<style>
+  :root {
+    --bg: #F6F5F1;
+    --surface: #FFFFFF;
+    --surface-2: #EFECE6;
+    --text: #18181B;
+    --text-muted: #64646D;
+    --border: rgba(24, 24, 27, 0.09);
+    --accent: #E85D26;
+    --accent-soft: rgba(232, 93, 38, 0.12);
+    --pine: #1F6B4E;
+    --pine-soft: rgba(31, 107, 78, 0.12);
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    --radius: 16px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111214;
+      --surface: #1B1D21;
+      --surface-2: #25282E;
+      --text: #F4F4F6;
+      --text-muted: #9A9CA6;
+      --border: rgba(255, 255, 255, 0.09);
+      --accent: #FF6F38;
+      --accent-soft: rgba(255, 111, 56, 0.16);
+      --pine: #34A879;
+      --pine-soft: rgba(52, 168, 121, 0.16);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+
+  .num {
+    font-family: 'Barlow Condensed', 'Pretendard', sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+
+  .app-shell {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px 16px 24px;
+  }
+
+  @media (min-width: 760px) {
+    .app-shell {
+      padding: 24px 28px 32px;
+    }
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+  }
+
+  /* Hero Header */
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 18px 18px 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .race-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--pine);
+    background: var(--pine-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+
+  .hero-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .dday-box {
+    text-align: right;
+    flex-shrink: 0;
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 8px 12px;
+    border-radius: 14px;
+  }
+
+  .dday-val {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .dday-label {
+    font-size: 11px;
+    font-weight: 600;
+    margin-top: 3px;
+    opacity: 0.9;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .stat-item {
+    background: var(--surface-2);
+    border-radius: 12px;
+    padding: 9px 10px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  .stat-lbl {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* View tabs */
+  .view-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    background: var(--surface-2);
+    border-radius: 14px;
+    padding: 4px;
+    margin-bottom: 14px;
+  }
+
+  .view-tabs button {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 10px 8px;
+    border-radius: 11px;
+    cursor: pointer;
+  }
+
+  .view-tabs button.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+
+  /* Week & Day Strip */
+  .day-strip {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .day-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 14px;
+    padding: 8px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    font-family: inherit;
+    position: relative;
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .day-btn:active {
+    transform: scale(0.96);
+  }
+
+  .day-btn.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  .day-btn.today:not(.active) {
+    border-color: var(--accent);
+  }
+
+  .day-name {
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .day-tag {
+    font-size: 10px;
+    opacity: 0.72;
+    white-space: nowrap;
+  }
+
+  .day-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: transparent;
+  }
+
+  .day-btn.done .day-dot {
+    background: var(--pine);
+  }
+
+  .day-btn.active.done .day-dot {
+    background: #5EEAD4;
+  }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+
+  .plan-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .plan-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: inline-block;
+    margin-bottom: 6px;
+  }
+
+  .plan-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .plan-meta {
+    margin: 3px 0 0;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .progress-wrap {
+    margin-bottom: 14px;
+  }
+
+  .progress-bar-bg {
+    height: 7px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--pine);
+    border-radius: 999px;
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+
+  .progress-text {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  /* Exercise List */
+  .ex-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ex-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    background: var(--surface-2);
+    border-radius: 14px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .ex-item.checked {
+    background: var(--pine-soft);
+    border-color: rgba(31, 107, 78, 0.28);
+  }
+
+  .ex-svg {
+    width: 72px;
+    height: 54px;
+    border-radius: 11px;
+    background: var(--surface);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .ex-svg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .ex-yt {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .ex-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ex-name {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .ex-item.checked .ex-name {
+    text-decoration: line-through;
+    opacity: 0.72;
+  }
+
+  .ex-target {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-top: 2px;
+  }
+
+  .ex-item.checked .ex-target {
+    color: var(--pine);
+  }
+
+  .ex-cue {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .ex-check {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+  }
+
+  .ex-item.checked .ex-check {
+    background: var(--pine);
+    border-color: var(--pine);
+    color: #fff;
+  }
+
+  /* Primary Actions */
+  .action-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 14px;
+    padding: 13px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.1s ease, opacity 0.15s ease;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .btn-pine {
+    background: var(--pine);
+    color: #fff;
+  }
+
+  .btn-ghost {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  /* Section */
+  .section-title {
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0 0 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .phase-pills {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 10px;
+    scrollbar-width: none;
+  }
+
+  .phase-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .phase-pill {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .phase-pill.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .phase-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    padding: 10px 12px;
+    border-radius: 12px;
+  }
+
+  /* Stamp Grid */
+  .stamp-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+
+  .stamp-cell {
+    aspect-ratio: 1;
+    border-radius: 10px;
+    background: var(--surface-2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    position: relative;
+  }
+
+  .stamp-cell.done {
+    background: var(--pine);
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .stamp-cell.today {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  /* Library grid (10 movements) */
+  .lib-intro {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .lib-note {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .lib-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  @media (min-width: 720px) {
+    .lib-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .lib-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    padding: 0;
+    text-align: left;
+    font-family: inherit;
+    color: var(--text);
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .lib-card:active {
+    transform: scale(0.985);
+  }
+
+  .lib-thumb-wrap {
+    position: relative;
+    background: var(--surface-2);
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+  }
+
+  .lib-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .lib-play {
+    position: absolute;
+    right: 7px;
+    bottom: 7px;
+    background: rgba(24, 24, 27, 0.72);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 7px;
+    border-radius: 999px;
+    letter-spacing: 0.01em;
+  }
+
+  .lib-body {
+    padding: 9px 10px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .lib-name {
+    font-size: 13px;
+    font-weight: 800;
+    margin: 0;
+  }
+
+  .lib-meta {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .lib-target {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  /* Workout Player Modal */
+  .player-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 100;
+    display: none;
+    flex-direction: column;
+    padding: 16px 20px calc(24px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+
+  .player-overlay.open {
+    display: flex;
+  }
+
+  .player-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .player-mode {
+    display: block;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+  }
+
+  .player-step {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .close-btn {
+    border: none;
+    background: var(--surface-2);
+    color: var(--text);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .player-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 12px 0;
+  }
+
+  .player-illust {
+    width: min(320px, 88vw);
+    aspect-ratio: 3 / 2;
+    border-radius: 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+  }
+
+  .player-illust img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .media-toggle {
+    display: inline-flex;
+    gap: 4px;
+    background: var(--surface-2);
+    padding: 3px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+
+  .media-toggle button {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .media-toggle button.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+
+  .voice-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+
+  .player-ex-name {
+    font-size: 22px;
+    font-weight: 800;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+
+  .player-ex-cue {
+    font-size: 14px;
+    color: var(--text-muted);
+    max-width: 340px;
+    margin: 0 0 16px;
+  }
+
+  .timer-display {
+    font-size: 60px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .timer-sub {
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 600;
+    min-height: 20px;
+  }
+
+  .rep-display {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .player-controls {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr 1fr;
+    gap: 8px;
+    max-width: 440px;
+    width: 100%;
+    margin: 12px auto 0;
+  }
+
+  /* Bottom Ask Link */
+  .coach-link {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="race-tag">⛰️ 2027.04.03 JTR 38P · 38.7km</div>
+          <h1 class="hero-title">매일 트레일 보강운동</h1>
+          <p class="hero-sub" id="weekSummary">2주차 · 기초 근력 & 관절 안정기</p>
+        </div>
+        <div class="dday-box">
+          <div class="dday-val num" id="ddayVal">D-113</div>
+          <div class="dday-label">대회일까지</div>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-item">
+          <div class="stat-num num" id="statStreak">0일</div>
+          <div class="stat-lbl">연속 달성</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num num" id="statTotal">0회</div>
+          <div class="stat-lbl">누적 보강 완료</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num num" id="statWeek">0 / 7</div>
+          <div class="stat-lbl">이번 주 스탬프</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View tabs -->
+    <div class="view-tabs" role="tablist">
+      <button type="button" class="active" data-view="routine" role="tab">오늘의 루틴</button>
+      <button type="button" data-view="library" role="tab">10종 전체 보기</button>
+    </div>
+
+    <!-- Day Strip -->
+    <nav class="day-strip" id="dayStrip" aria-label="요일 선택"></nav>
+
+    <!-- ROUTINE VIEW -->
+    <div class="main-grid" id="routineView">
+      <div>
+        <section class="card">
+          <h3 class="section-title">
+            <span>📈 18주 단계별 플랜 (미리보기)</span>
+            <span style="font-size:12px; color:var(--text-muted); font-weight:600;" id="phaseWeekSpan">1~4주</span>
+          </h3>
+          <div class="phase-pills" id="phasePills"></div>
+          <div class="phase-desc" id="phaseDesc"></div>
+        </section>
+
+        <section class="card">
+          <div class="plan-header">
+            <div>
+              <span class="plan-badge" id="planRunTag">금요일 · LSD 후 10분 회복</span>
+              <h2 class="plan-title" id="planTitle">하체 근막 이완 & 회복</h2>
+              <p class="plan-meta" id="planMeta">예상 10분 · 4가지 동작 · 맨몸/매트</p>
+            </div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text">
+              <span id="progressLabel">0 / 4 완료</span>
+              <span id="progressPct" class="num">0%</span>
+            </div>
+          </div>
+
+          <div class="ex-list" id="exList"></div>
+
+          <div class="action-row">
+            <button type="button" class="btn btn-primary" id="startPlayerBtn">▶ 음성으로 시작</button>
+            <button type="button" class="btn btn-pine" id="completeDayBtn">✓ 오늘 완료 찍기</button>
+          </div>
+        </section>
+      </div>
+
+      <div>
+        <section class="card">
+          <h3 class="section-title">
+            <span>🗓️ 12/1~ 훈련 스탬프</span>
+            <span style="font-size:12px; color:var(--pine); font-weight:700;" id="stampCount">0일 완료</span>
+          </h3>
+          <div class="stamp-grid" id="stampGrid"></div>
+        </section>
+
+        <a class="coach-link" href="prompt:JTR 38P 보강운동 앱에서 오늘 운동 난이도나 동작을 조금 조절해 줘">
+          💬 무릎이나 발목이 뻐근할 땐 루틴 조절 요청하기
+        </a>
+      </div>
+    </div>
+
+    <!-- LIBRARY VIEW -->
+    <div id="libraryView" hidden>
+      <section class="card">
+        <div class="lib-intro">
+          <div>
+            <h2 class="plan-title" style="margin-bottom:2px;">10가지 동작 전체</h2>
+            <p class="lib-note" id="libNote">실제 동작 영상과 한국어 음성 안내로 하나씩 따라 할 수 있습니다.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="playAllBtn" style="padding:11px 16px;">▶ 10종 연속 재생</button>
+        </div>
+      </section>
+      <div class="lib-grid" id="libGrid"></div>
+    </div>
+  </div>
+
+  <!-- Guided Workout Player -->
+  <div class="player-overlay" id="playerOverlay" role="dialog" aria-modal="true">
+    <div class="player-top">
+      <div>
+        <span class="player-mode" id="playerMode">오늘의 루틴</span>
+        <span class="player-step" id="playerStep">1 / 4</span>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button type="button" class="voice-btn" id="voiceToggleBtn">🔊 음성 켜짐</button>
+        <button type="button" class="close-btn" id="closePlayerBtn" aria-label="닫기">✕</button>
+      </div>
+    </div>
+    <div class="player-center">
+      <div class="player-illust" id="playerIllust"></div>
+      <div class="media-toggle" id="mediaToggle">
+        <button type="button" class="active" data-mode="video">동작 영상</button>
+        <button type="button" data-mode="photo">참고 사진</button>
+      </div>
+      <h2 class="player-ex-name" id="playerExName">운동 이름</h2>
+      <p class="player-ex-cue" id="playerExCue">자세 설명</p>
+      <div class="timer-display num" id="playerTimer">00:40</div>
+      <div class="rep-display" id="playerReps" hidden>15회 × 3세트</div>
+      <div class="timer-sub" id="playerSub">집중해서 천천히 진행하세요</div>
+    </div>
+    <div class="player-controls">
+      <button type="button" class="btn btn-ghost" id="prevExBtn">이전</button>
+      <button type="button" class="btn btn-ghost" id="toggleTimerBtn">일시정지</button>
+      <button type="button" class="btn btn-pine" id="nextExBtn">완료/다음</button>
+    </div>
+  </div>
+
+  <audio id="audioStart" src="chime-start.mp3" preload="auto" playsinline></audio>
+  <audio id="audioDone" src="chime-done.mp3" preload="auto" playsinline></audio>
+  <audio id="auVoice" preload="auto" playsinline></audio>
+
+<script>
+(function() {
+  const DATA = {"lib":[{"key":"squat","name":"월싯 (벽 스쿼트 버티기)","short":"월싯","area":"하체","cue":"등을 벽에 대고 허벅지가 바닥과 평행이 되게 앉아 버팁니다.","type":"time","sec":45,"repCount":0,"rest":30,"reps":"45초 × 3세트","voice":"v-lib-squat.mp3","photo":"ex-squat.png","video":"ex-squat.gif"},{"key":"lunge","name":"리버스 런지","short":"런지","area":"하체","cue":"한 발을 뒤로 디디며 두 무릎을 굽혔다가 앞발로 밀어 일어납니다.","type":"reps","sec":0,"repCount":10,"rest":30,"reps":"좌우 10회 × 3세트","voice":"v-lib-lunge.mp3","photo":"ex-lunge.png","video":"ex-lunge.gif"},{"key":"bridge","name":"글루트 브릿지","short":"브릿지","area":"둔근","cue":"발뒤꿈치로 바닥을 밀며 엉덩이 힘으로 끝까지 들어 올립니다.","type":"reps","sec":0,"repCount":15,"rest":25,"reps":"15회 × 3세트","voice":"v-lib-bridge.mp3","photo":"ex-bridge.png","video":"ex-bridge.gif"},{"key":"calf","name":"슬로우 카프 레이즈","short":"카프 레이즈","area":"발목","cue":"두 초 올리고 삼 초 천천히 내려오며 아킬레스건을 튼튼하게 합니다.","type":"reps","sec":0,"repCount":15,"rest":20,"reps":"15회 × 3세트","voice":"v-lib-calf.mp3","photo":"ex-calf.png","video":"ex-calf.gif"},{"key":"plank","name":"포암 플랭크","short":"플랭크","area":"코어","cue":"엉덩이가 처지거나 들리지 않게 머리부터 발끝까지 일직선을 유지합니다.","type":"time","sec":45,"repCount":0,"rest":25,"reps":"45초 × 3세트","voice":"v-lib-plank.mp3","photo":"ex-plank.png","video":"ex-plank.gif"},{"key":"sideplank","name":"사이드 플랭크","short":"사이드 플랭크","area":"옆구리","cue":"옆으로 누워 팔꿈치로 지지하고 골반을 들어 옆구리와 중둔근을 잡습니다.","type":"time","sec":30,"repCount":0,"rest":20,"reps":"좌우 각 30초 × 2","voice":"v-lib-sideplank.mp3","photo":"ex-sideplank.png","video":"ex-sideplank.gif"},{"key":"birddog","name":"버드독","short":"버드독","area":"코어","cue":"네발 자세에서 반대쪽 팔과 다리를 길게 뻗어 몸통 흔들림을 잡습니다.","type":"time","sec":40,"repCount":0,"rest":15,"reps":"40초 × 2세트","voice":"v-lib-birddog.mp3","photo":"ex-birddog.png","video":"ex-birddog.gif"},{"key":"deadbug","name":"데드버그","short":"데드버그","area":"코어","cue":"허리가 바닥에서 뜨지 않게 배에 힘을 주고 팔다리를 교차합니다.","type":"time","sec":45,"repCount":0,"rest":20,"reps":"45초 × 3세트","voice":"v-lib-deadbug.mp3","photo":"ex-deadbug.png","video":"ex-deadbug.gif"},{"key":"pushup","name":"푸시업","short":"푸시업","area":"상체","cue":"어깨가 으쓱하지 않게 가슴을 바닥 쪽으로 내렸다가 밀어 올립니다.","type":"reps","sec":0,"repCount":12,"rest":25,"reps":"12회 × 3세트","voice":"v-lib-pushup.mp3","photo":"ex-pushup.png","video":"ex-pushup.gif"},{"key":"stretch","name":"햄스트링 스트레칭","short":"스트레칭","area":"회복","cue":"무릎 뒤를 잡고 호흡을 내쉬며 천천히 당겨줍니다.","type":"time","sec":45,"repCount":0,"rest":10,"reps":"좌우 각 45초 × 2","voice":"v-lib-stretch.mp3","photo":"ex-stretch.png","video":"ex-stretch.gif"}],"days":{"1":{"short":"월","runTag":"러닝 휴식일 · 하체 기초","title":"둔근·발목 안정화 루틴","mins":15,"exercises":[{"key":"bridge","name":"글루트 브릿지","cue":"발뒤꿈치로 바닥을 밀며 엉덩이 힘으로 끝까지 들어 올립니다.","type":"reps","sec":0,"repCount":15,"rest":25,"reps":"15회 × 3세트","voice":"v-d1-0.mp3","photo":"ex-bridge.png","video":"ex-bridge.gif"},{"key":"calf","name":"싱글 레그 카프 레이즈","cue":"한 발로 서서 뒤꿈치를 천천히 올렸다 내리며 발목 균형과 아킬레스건을 함께 잡습니다.","type":"reps","sec":0,"repCount":15,"rest":15,"reps":"좌우 각 15회 × 2세트","voice":"v-d1-1.mp3","photo":"ex-calf.png","video":"ex-calf.gif"},{"key":"lunge","name":"리버스 런지 (한 발씩)","cue":"한 발을 뒤로 디디며 두 무릎을 굽혔다가 앞발로 밀어 일어납니다. 균형을 잡으며 천천히.","type":"reps","sec":0,"repCount":10,"rest":25,"reps":"좌우 10회 × 2세트","voice":"v-d1-2.mp3","photo":"ex-lunge.png","video":"ex-lunge.gif"},{"key":"squat","name":"월싯 (벽 스쿼트 버티기)","cue":"등을 벽에 대고 허벅지가 바닥과 평행이 되게 앉아 버팁니다.","type":"time","sec":45,"repCount":0,"rest":30,"reps":"45초 × 3세트","voice":"v-d1-3.mp3","photo":"ex-squat.png","video":"ex-squat.gif"}]},"2":{"short":"화","runTag":"조깅 후 15분 · 코어/상체","title":"러닝 자세 유지 코어 루틴","mins":15,"exercises":[{"key":"deadbug","name":"데드버그","cue":"허리가 바닥에서 뜨지 않게 배에 힘을 주고 팔다리를 교차합니다.","type":"time","sec":45,"repCount":0,"rest":20,"reps":"45초 × 3세트","voice":"v-d2-0.mp3","photo":"ex-deadbug.png","video":"ex-deadbug.gif"},{"key":"plank","name":"포암 플랭크","cue":"엉덩이가 처지거나 들리지 않게 머리부터 발끝까지 일직선을 유지합니다.","type":"time","sec":45,"repCount":0,"rest":25,"reps":"45초 × 3세트","voice":"v-d2-1.mp3","photo":"ex-plank.png","video":"ex-plank.gif"},{"key":"birddog","name":"버드독","cue":"네발 자세에서 반대쪽 팔과 다리를 길게 뻗어 몸통 흔들림을 잡습니다.","type":"time","sec":40,"repCount":0,"rest":15,"reps":"40초 × 2세트","voice":"v-d2-2.mp3","photo":"ex-birddog.png","video":"ex-birddog.gif"},{"key":"pushup","name":"무릎 대고/정자세 푸시업","cue":"팔치기 지구력을 위해 어깨가 으쓱하지 않게 내려갑니다.","type":"reps","sec":0,"repCount":12,"rest":25,"reps":"12회 × 3세트","voice":"v-d2-3.mp3","photo":"ex-pushup.png","video":"ex-pushup.gif"}]},"3":{"short":"수","runTag":"러닝 휴식일 · 업힐/다운힐","title":"산악 오르막·내리막 하체 강화","mins":18,"exercises":[{"key":"lunge","name":"리버스 런지","cue":"무릎이 발끝을 과하게 넘지 않게 뒤로 뻗어 내리막 충격을 대비합니다.","type":"reps","sec":0,"repCount":10,"rest":30,"reps":"좌우 10회 × 3세트","voice":"v-d3-0.mp3","photo":"ex-lunge.png","video":"ex-lunge.gif"},{"key":"calf","name":"슬로우 카프 레이즈","cue":"두 초 올리고 삼 초 천천히 내려오며 아킬레스건을 튼튼하게 합니다.","type":"reps","sec":0,"repCount":15,"rest":20,"reps":"15회 × 3세트","voice":"v-d3-1.mp3","photo":"ex-calf.png","video":"ex-calf.gif"},{"key":"squat","name":"월싯 (벽 스쿼트 버티기)","cue":"허벅지와 바닥이 평행에 가깝게 대고 호흡을 일정하게 유지합니다.","type":"time","sec":45,"repCount":0,"rest":30,"reps":"45초 × 3세트","voice":"v-d3-2.mp3","photo":"ex-squat.png","video":"ex-squat.gif"},{"key":"sideplank","name":"사이드 플랭크","cue":"비포장 길에서 발목이 꺾이지 않도록 옆구리·중둔근을 잡습니다.","type":"time","sec":30,"repCount":0,"rest":20,"reps":"좌우 각 30초 × 2","voice":"v-d3-3.mp3","photo":"ex-sideplank.png","video":"ex-sideplank.gif"}]},"4":{"short":"목","runTag":"각종 훈련 후 · 밸런스 12분","title":"측면 코어 & 골반 안정화","mins":12,"exercises":[{"key":"sideplank","name":"사이드 플랭크","cue":"옆으로 누워 팔꿈치로 지지하고 골반을 들어 옆구리와 중둔근을 잡습니다.","type":"time","sec":30,"repCount":0,"rest":20,"reps":"좌우 각 30초 × 2","voice":"v-d4-0.mp3","photo":"ex-sideplank.png","video":"ex-sideplank.gif"},{"key":"bridge","name":"글루트 브릿지 (한 발씩)","cue":"한 발을 든 채 엉덩이를 들어 좌우 골반 힘 차이를 확인합니다.","type":"reps","sec":0,"repCount":10,"rest":20,"reps":"좌우 10회 × 2세트","voice":"v-d4-1.mp3","photo":"ex-bridge.png","video":"ex-bridge.gif"},{"key":"stretch","name":"앉아서 햄스트링 스트레칭","cue":"한 다리를 쭉 뻗고 허리부터 숙여 뒤쪽 허벅지를 늘립니다.","type":"time","sec":45,"repCount":0,"rest":15,"reps":"좌우 각 45초 × 2","voice":"v-d4-2.mp3","photo":"ex-stretch.png","video":"ex-stretch.gif"},{"key":"deadbug","name":"데드버그 (천천히)","cue":"허리가 바닥에서 뜨지 않게 배에 힘을 주고 팔다리를 교차합니다.","type":"time","sec":40,"repCount":0,"rest":15,"reps":"40초 × 2세트","voice":"v-d4-3.mp3","photo":"ex-deadbug.png","video":"ex-deadbug.gif"}]},"5":{"short":"금","runTag":"LSD 15km 후 · 10분 회복","title":"장거리 후 하체 이완 & 쿨다운","mins":10,"exercises":[{"key":"stretch","name":"앉아서 햄스트링 스트레칭","cue":"무릎을 편 채 허리부터 숙여 허벅지 뒤를 천천히 당깁니다.","type":"time","sec":45,"repCount":0,"rest":10,"reps":"좌우 각 45초 × 2","voice":"v-d5-0.mp3","photo":"ex-stretch.png","video":"ex-stretch.gif"},{"key":"calf","name":"싱글 레그 카프 레이즈 (천천히)","cue":"뒤꿈치를 천천히 올렸다가 삼 초에 걸쳐 내리며 아킬레스건을 풀어줍니다.","type":"reps","sec":0,"repCount":12,"rest":10,"reps":"좌우 각 12회 × 2세트","voice":"v-d5-1.mp3","photo":"ex-calf.png","video":"ex-calf.gif"},{"key":"lunge","name":"리버스 런지 (가볍게)","cue":"장거리 후 골반을 부드럽게 풀어 주는 가벼운 런지입니다.","type":"reps","sec":0,"repCount":6,"rest":10,"reps":"좌우 6회 × 1세트","voice":"v-d5-2.mp3","photo":"ex-lunge.png","video":"ex-lunge.gif"},{"key":"bridge","name":"가벼운 글루트 브릿지","cue":"장거리 후 엉덩이 순환을 돕는 가벼운 브릿지입니다.","type":"reps","sec":0,"repCount":15,"rest":15,"reps":"15회 × 2세트","voice":"v-d5-3.mp3","photo":"ex-bridge.png","video":"ex-bridge.gif"}]},"6":{"short":"토","runTag":"등산/트레일런 후 · 관절 쿨다운","title":"산행 후 무릎·발바닥 회복","mins":10,"exercises":[{"key":"stretch","name":"앉아서 햄스트링 스트레칭 (천천히)","cue":"산행 후 뭉친 다리 뒤쪽을 천천히 늘려 줍니다.","type":"time","sec":40,"repCount":0,"rest":10,"reps":"좌우 각 40초","voice":"v-d6-0.mp3","photo":"ex-stretch.png","video":"ex-stretch.gif"},{"key":"calf","name":"카프 레이즈로 발목 풀기","cue":"산행 후 뭉친 종아리와 아킬레스건을 천천히 움직여 풀어 줍니다.","type":"reps","sec":0,"repCount":15,"rest":10,"reps":"15회 × 2세트","voice":"v-d6-1.mp3","photo":"ex-calf.png","video":"ex-calf.gif"},{"key":"deadbug","name":"데드버그로 허리 이완","cue":"허리를 편하게 바닥에 두고 천천히 팔다리만 움직입니다.","type":"time","sec":40,"repCount":0,"rest":0,"reps":"40초 × 2세트","voice":"v-d6-2.mp3","photo":"ex-deadbug.png","video":"ex-deadbug.gif"}]},"0":{"short":"일","runTag":"완전 휴식 · 가벼운 리커버리","title":"호흡 & 전신 가동성 스트레칭","mins":10,"exercises":[{"key":"birddog","name":"버드독 (천천히)","cue":"천천히 반대 팔과 다리를 뻗어 몸통 정렬을 확인합니다.","type":"time","sec":30,"repCount":0,"rest":15,"reps":"30초 × 2세트","voice":"v-d0-0.mp3","photo":"ex-birddog.png","video":"ex-birddog.gif"},{"key":"sideplank","name":"사이드 플랭크 (짧게)","cue":"옆으로 누워 팔꿈치로 지지하고 골반을 들어 옆구리와 중둔근을 잡습니다.","type":"time","sec":20,"repCount":0,"rest":20,"reps":"좌우 각 20초","voice":"v-d0-1.mp3","photo":"ex-sideplank.png","video":"ex-sideplank.gif"},{"key":"stretch","name":"앉아서 햄스트링 스트레칭 (천천히)","cue":"다음 주 훈련을 위해 천천히 호흡하며 힘을 뺍니다.","type":"time","sec":60,"repCount":0,"rest":0,"reps":"좌우 각 60초","voice":"v-d0-2.mp3","photo":"ex-stretch.png","video":"ex-stretch.gif"}]}}};
+  const LIB = DATA.lib;
+  const DAYS = DATA.days;
+  const LIBMAP = {};
+  LIB.forEach(function(x) { LIBMAP[x.key] = x; });
+
+  // Dates & Race Calculation (2026-12-01 Week 1 Tue -> 2027-04-03 Race)
+  const RACE_DATE = new Date(2027, 3, 3); // 2027-04-03
+  const PLAN_START = new Date(2026, 11, 1); // 2026-12-01
+
+  function toKeyDate(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  function addDays(d, n) {
+    const r = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    r.setDate(r.getDate() + n);
+    return r;
+  }
+
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const ddayDiff = Math.ceil((RACE_DATE - today) / 86400000);
+  const currentWeek = Math.max(1, Math.min(18, Math.floor((today - PLAN_START) / (7 * 86400000)) + 1));
+
+  function weekToPhase(w) {
+    if (w <= 4) return 0;
+    if (w <= 9) return 1;
+    if (w <= 15) return 2;
+    return 3;
+  }
+
+  const PHASES = [
+    {
+      name: '1단계 · 기초 근력',
+      weeks: '1~4주 (12월)',
+      desc: '발목·무릎 안정화와 둔근 깨우기. 아래 루틴에서 기초 동작과 영상을 미리 확인할 수 있습니다.',
+      intensity: 1
+    },
+    {
+      name: '2단계 · 업힐/다운힐 파워',
+      weeks: '5~9주 (1월~2월 초)',
+      desc: '한 발 근력(리버스 런지·싱글 카프 레이즈)과 측면 코어 비중을 높여 오르막·내리막에 대비합니다.',
+      intensity: 1.25
+    },
+    {
+      name: '3단계 · 레이스 근지구력',
+      weeks: '10~15주 (2월~3월 중순)',
+      desc: 'JTR 38P 후반에도 자세가 무너지지 않도록 버티기 시간과 세트 수를 최대로 끌어올립니다.',
+      intensity: 1.45
+    },
+    {
+      name: '4단계 · 테이퍼링 회복',
+      weeks: '16~18주 (3월 말~4/3)',
+      desc: '근피로를 털어내는 가동성·스트레칭 중심 루틴으로 전환해 가볍게 컨디션을 유지합니다.',
+      intensity: 0.7
+    }
+  ];
+
+  const ORDER = [1, 2, 3, 4, 5, 6, 0]; // Mon..Sun
+  let selectedDayOfWeek = today.getDay();
+  let selectedPhase = weekToPhase(currentWeek);
+
+  // ---------- Storage (key per item) ----------
+  function isDayDone(dateKey) {
+    return localStorage.getItem('done:' + dateKey) === '1';
+  }
+
+  function isExDone(dateKey, idx) {
+    return localStorage.getItem('ex:' + dateKey + ':' + idx) === '1';
+  }
+
+  function getTargetDateForDow(dow) {
+    const todayDow = today.getDay();
+    const mondayOffset = todayDow === 0 ? -6 : 1 - todayDow;
+    const dowOffset = dow === 0 ? 6 : dow - 1;
+    return addDays(today, mondayOffset + dowOffset);
+  }
+
+  function computeStats() {
+    let total = 0;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.indexOf('done:') === 0 && localStorage.getItem(k) === '1') total++;
+    }
+    let streak = 0;
+    let cursor = isDayDone(toKeyDate(today)) ? today : addDays(today, -1);
+    while (isDayDone(toKeyDate(cursor))) {
+      streak++;
+      cursor = addDays(cursor, -1);
+    }
+    let weekDone = 0;
+    ORDER.forEach(function(dow) {
+      if (isDayDone(toKeyDate(getTargetDateForDow(dow)))) weekDone++;
+    });
+    return { total: total, streak: streak, weekDone: weekDone };
+  }
+
+  // ---------- Render: hero / day strip ----------
+  function renderHero() {
+    document.getElementById('ddayVal').textContent = ddayDiff >= 0 ? 'D-' + ddayDiff : '완주!';
+    document.getElementById('weekSummary').textContent = currentWeek + '주차 · ' +
+      PHASES[weekToPhase(currentWeek)].name.replace(/^\d+단계 · /, '');
+    const s = computeStats();
+    document.getElementById('statStreak').textContent = s.streak + '일';
+    document.getElementById('statTotal').textContent = s.total + '회';
+    document.getElementById('statWeek').textContent = s.weekDone + ' / 7';
+  }
+
+  function renderDayStrip() {
+    const strip = document.getElementById('dayStrip');
+    strip.innerHTML = '';
+    const todayDow = today.getDay();
+    ORDER.forEach(function(dow) {
+      const info = DAYS[String(dow)];
+      const dateKey = toKeyDate(getTargetDateForDow(dow));
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'day-btn';
+      if (dow === selectedDayOfWeek) btn.classList.add('active');
+      if (dow === todayDow) btn.classList.add('today');
+      if (isDayDone(dateKey)) btn.classList.add('done');
+      const shortTag = dow === 5 ? 'LSD' : (dow === 6 ? '산행' : (dow === 2 || dow === 4 ? '보강' : '회복'));
+      btn.innerHTML = '<span class="day-name">' + info.short + '</span><span class="day-tag">' + shortTag + '</span><span class="day-dot"></span>';
+      btn.addEventListener('click', function() {
+        selectedDayOfWeek = dow;
+        renderAll();
+      });
+      strip.appendChild(btn);
+    });
+  }
+
+  // ---------- Routine ----------
+  function makePhaseExercise(key, overrides) {
+    const base = LIBMAP[key] || LIB[0];
+    return Object.assign({}, base, { voice: 'v-lib-' + base.key + '.mp3' }, overrides || {});
+  }
+
+  function scaleExercise(ex, phaseIdx) {
+    const p = PHASES[phaseIdx];
+    const scaled = Object.assign({}, ex);
+    const isBi = (ex.reps || '').indexOf('좌우') !== -1;
+    const biPrefix = isBi ? '좌우 ' : '';
+
+    if (ex.type === 'time' && ex.sec > 0 && ex.sec < 90) {
+      const newSec = Math.round((ex.sec * p.intensity) / 5) * 5;
+      scaled.sec = Math.max(20, newSec);
+      if (phaseIdx === 1) scaled.reps = biPrefix + scaled.sec + '초 × 3세트';
+      else if (phaseIdx === 2) scaled.reps = biPrefix + scaled.sec + '초 × 4세트';
+      else if (phaseIdx === 3) scaled.reps = biPrefix + scaled.sec + '초 × 2세트 (가볍게)';
+    } else if (ex.type === 'reps' && ex.repCount > 0) {
+      const nextRep = Math.max(6, Math.min(15, Math.round(ex.repCount * p.intensity)));
+      scaled.repCount = nextRep;
+      if (phaseIdx === 1) scaled.reps = biPrefix + nextRep + '회 × 3세트';
+      else if (phaseIdx === 2) scaled.reps = biPrefix + nextRep + '회 × 4세트';
+      else if (phaseIdx === 3) scaled.reps = biPrefix + Math.max(6, Math.round(ex.repCount * 0.75)) + '회 × 2세트 (가볍게)';
+    }
+    return scaled;
+  }
+
+  function getCurrentRoutine() {
+    const base = DAYS[String(selectedDayOfWeek)];
+    let rawExercises = base.exercises;
+    let title = base.title;
+
+    // 단계별 핵심 동작 구성도 실제로 달라지도록 반영
+    if (selectedPhase === 1) {
+      // 2단계: 업힐/다운힐 한 발 근력·측면 코어 강화
+      if (selectedDayOfWeek === 1 || selectedDayOfWeek === 3) {
+        title = '업힐·다운힐 한 발 근력 강화';
+        rawExercises = [
+          makePhaseExercise('lunge', { reps: '좌우 12회 × 3세트', repCount: 12 }),
+          makePhaseExercise('calf', { name: '싱글 레그 카프 레이즈', reps: '좌우 15회 × 3세트', repCount: 15 }),
+          makePhaseExercise('squat', { reps: '55초 × 3세트', sec: 55 }),
+          makePhaseExercise('sideplank', { reps: '좌우 각 40초 × 3세트', sec: 40 })
+        ];
+      } else if (selectedDayOfWeek === 2 || selectedDayOfWeek === 4) {
+        title = '파워 코어 & 상체 추진력';
+        rawExercises = [
+          makePhaseExercise('plank', { reps: '55초 × 3세트', sec: 55 }),
+          makePhaseExercise('sideplank', { reps: '좌우 각 40초 × 3세트', sec: 40 }),
+          makePhaseExercise('pushup', { reps: '15회 × 3세트', repCount: 15 }),
+          makePhaseExercise('deadbug', { reps: '50초 × 3세트', sec: 50 })
+        ];
+      }
+    } else if (selectedPhase === 2) {
+      // 3단계: 레이스 근지구력 (고반복/장시간 버티기)
+      if (selectedDayOfWeek === 1 || selectedDayOfWeek === 3) {
+        title = '38P 후반 버티기 하체 지구력';
+        rawExercises = [
+          makePhaseExercise('squat', { reps: '65초 × 4세트', sec: 65 }),
+          makePhaseExercise('lunge', { reps: '좌우 14회 × 4세트', repCount: 14 }),
+          makePhaseExercise('bridge', { reps: '15회 × 4세트', repCount: 15 }),
+          makePhaseExercise('calf', { reps: '15회 × 4세트', repCount: 15 })
+        ];
+      } else if (selectedDayOfWeek === 2 || selectedDayOfWeek === 4) {
+        title = '장거리 자세 유지 코어 지구력';
+        rawExercises = [
+          makePhaseExercise('plank', { reps: '65초 × 4세트', sec: 65 }),
+          makePhaseExercise('birddog', { reps: '60초 × 3세트', sec: 60 }),
+          makePhaseExercise('deadbug', { reps: '60초 × 3세트', sec: 60 }),
+          makePhaseExercise('pushup', { reps: '15회 × 4세트', repCount: 15 })
+        ];
+      }
+    } else if (selectedPhase === 3) {
+      // 4단계: 테이퍼링 회복 (전 요일 가벼운 가동성·스트레칭 중심)
+      title = '테이퍼링 · 가동성 & 컨디션 유지';
+      rawExercises = [
+        makePhaseExercise('stretch', { reps: '좌우 각 40초 × 2세트 (가볍게)', sec: 40 }),
+        makePhaseExercise('birddog', { reps: '30초 × 2세트 (가볍게)', sec: 30 }),
+        makePhaseExercise('deadbug', { reps: '30초 × 2세트 (가볍게)', sec: 30 }),
+        makePhaseExercise('bridge', { reps: '10회 × 2세트 (가볍게)', repCount: 10 })
+      ];
+    }
+
+    const exercises = rawExercises.map(function(ex) {
+      return selectedPhase === 0 ? ex : scaleExercise(ex, selectedPhase);
+    });
+    return Object.assign({}, base, {
+      title: title,
+      exercises: exercises,
+      dateKey: toKeyDate(getTargetDateForDow(selectedDayOfWeek))
+    });
+  }
+
+  function renderRoutine() {
+    const routine = getCurrentRoutine();
+    document.getElementById('planRunTag').textContent = routine.runTag;
+    document.getElementById('planTitle').textContent = routine.title;
+    document.getElementById('planMeta').textContent = '약 ' + routine.mins + '분 · ' + routine.exercises.length + '가지 동작 · ' + PHASES[selectedPhase].name;
+
+    const list = document.getElementById('exList');
+    list.innerHTML = '';
+    let checkedCount = 0;
+
+    routine.exercises.forEach(function(ex, idx) {
+      const checked = isExDone(routine.dateKey, idx);
+      if (checked) checkedCount++;
+      const el = document.createElement('div');
+      el.className = 'ex-item' + (checked ? ' checked' : '');
+      el.innerHTML =
+        '<div class="ex-svg"><img src="' + ex.video + '" alt="' + ex.name + ' 동작 영상" loading="lazy" decoding="async"></div>' +
+        '<div class="ex-body">' +
+          '<p class="ex-name">' + ex.name + '</p>' +
+          '<div class="ex-target">' + ex.reps + '</div>' +
+          '<div class="ex-cue">' + ex.cue + '</div>' +
+          '<button type="button" class="ex-yt" data-open-idx="' + idx + '">▶ 크게 보기 · 음성 안내</button>' +
+        '</div>' +
+        '<div class="ex-check">' + (checked ? '✓' : '') + '</div>';
+      el.querySelector('.ex-yt').addEventListener('click', function(ev) {
+        ev.stopPropagation();
+        openRoutinePlayer(idx);
+      });
+      el.addEventListener('click', function() {
+        const next = !isExDone(routine.dateKey, idx);
+        if (next) localStorage.setItem('ex:' + routine.dateKey + ':' + idx, '1');
+        else localStorage.removeItem('ex:' + routine.dateKey + ':' + idx);
+        renderAll();
+      });
+      list.appendChild(el);
+    });
+
+    const total = routine.exercises.length;
+    const pct = total ? Math.round((checkedCount / total) * 100) : 0;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = checkedCount + ' / ' + total + ' 완료';
+    document.getElementById('progressPct').textContent = pct + '%';
+
+    const doneBtn = document.getElementById('completeDayBtn');
+    const dayDone = isDayDone(routine.dateKey);
+    doneBtn.textContent = dayDone ? '✓ 완료됨 (취소)' : '✓ 오늘 완료 찍기';
+    doneBtn.className = dayDone ? 'btn btn-ghost' : 'btn btn-pine';
+  }
+
+  document.getElementById('completeDayBtn').addEventListener('click', function() {
+    const routine = getCurrentRoutine();
+    if (isDayDone(routine.dateKey)) {
+      localStorage.removeItem('done:' + routine.dateKey);
+    } else {
+      localStorage.setItem('done:' + routine.dateKey, '1');
+      routine.exercises.forEach(function(_, idx) {
+        localStorage.setItem('ex:' + routine.dateKey + ':' + idx, '1');
+      });
+    }
+    renderAll();
+  });
+
+  function renderPhases() {
+    const pills = document.getElementById('phasePills');
+    pills.innerHTML = '';
+    PHASES.forEach(function(p, idx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'phase-pill' + (idx === selectedPhase ? ' active' : '');
+      btn.textContent = p.name;
+      btn.addEventListener('click', function() {
+        selectedPhase = idx;
+        renderAll();
+      });
+      pills.appendChild(btn);
+    });
+    document.getElementById('phaseWeekSpan').textContent = PHASES[selectedPhase].weeks;
+    document.getElementById('phaseDesc').textContent = PHASES[selectedPhase].desc;
+  }
+
+  function renderStamps() {
+    const grid = document.getElementById('stampGrid');
+    grid.innerHTML = '';
+    let count = 0;
+    const todayKey = toKeyDate(today);
+    const daysSinceStart = Math.max(0, Math.floor((today - PLAN_START) / 86400000));
+    const totalCells = Math.max(28, Math.ceil((daysSinceStart + 1) / 7) * 7);
+    for (let i = 0; i < totalCells; i++) {
+      const d = addDays(PLAN_START, i);
+      const k = toKeyDate(d);
+      const done = isDayDone(k);
+      if (done) count++;
+      const cell = document.createElement('div');
+      cell.className = 'stamp-cell' + (done ? ' done' : '') + (k === todayKey ? ' today' : '');
+      if (d > today && !done) cell.style.opacity = '0.42';
+      cell.textContent = done ? '✓' : (d.getDate() === 1 ? (d.getMonth() + 1) + '/1' : d.getDate());
+      grid.appendChild(cell);
+    }
+    document.getElementById('stampCount').textContent = '12/1~ ' + count + '일 완료';
+  }
+
+  // ---------- Library view (10 movements) ----------
+  function renderLibrary() {
+    const grid = document.getElementById('libGrid');
+    grid.innerHTML = '';
+    LIB.forEach(function(item, idx) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'lib-card';
+      card.innerHTML =
+        '<span class="lib-thumb-wrap">' +
+          '<img class="lib-thumb" src="' + item.video + '" alt="' + item.name + ' 동작 영상" loading="lazy" decoding="async">' +
+          '<span class="lib-play">▶ 재생</span>' +
+        '</span>' +
+        '<span class="lib-body">' +
+          '<span class="lib-name">' + item.name + '</span>' +
+          '<span class="lib-meta">' + item.area + ' · ' + item.reps + '</span>' +
+        '</span>';
+      card.addEventListener('click', function() {
+        openLibraryPlayer(idx);
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  // ---------- Audio (mp3 voice guide, iOS friendly) ----------
+  const voiceEl = document.getElementById('auVoice');
+  const chimeStartEl = document.getElementById('audioStart');
+  const chimeDoneEl = document.getElementById('audioDone');
+  let voiceEnabled = localStorage.getItem('voice_enabled') !== '0';
+  let queue = [];
+  let clipPlaying = false;
+  let cdFallbackUsed = false;
+
+  function updateVoiceBtn() {
+    document.getElementById('voiceToggleBtn').textContent = voiceEnabled ? '🔊 음성 켜짐' : '🔇 음소거';
+  }
+  updateVoiceBtn();
+
+  document.getElementById('voiceToggleBtn').addEventListener('click', function() {
+    voiceEnabled = !voiceEnabled;
+    localStorage.setItem('voice_enabled', voiceEnabled ? '1' : '0');
+    updateVoiceBtn();
+    if (!voiceEnabled) stopVoice();
+  });
+
+  // iOS는 <audio>마다 사용자 탭 안에서 한 번 play()가 있어야 이후 재생이 열린다.
+  // 탭 안에서 실제로 재생하지 않는 요소(완료 차임)는 무음으로 한 번 재생해 잠금을 푼다.
+  function primeAudio(el) {
+    if (!el) return;
+    try {
+      el.muted = true;
+      const p = el.play();
+      const release = function() {
+        try { el.pause(); el.currentTime = 0; } catch (e) {}
+        el.muted = false;
+      };
+      if (p && p.then) p.then(release).catch(function() { el.muted = false; });
+      else release();
+    } catch (e) { el.muted = false; }
+  }
+
+  voiceEl.addEventListener('ended', function() {
+    clipPlaying = false;
+    pump();
+  });
+
+  voiceEl.addEventListener('error', function() {
+    clipPlaying = false;
+    const src = voiceEl.getAttribute('src') || '';
+    if (/voice-[123]\.mp3$/.test(src) && !cdFallbackUsed) {
+      cdFallbackUsed = true;
+      voiceEl.src = 'voice-321.mp3';
+      const p = voiceEl.play();
+      if (p && p.catch) p.catch(function() {});
+      return;
+    }
+    pump();
+  });
+
+  function pump() {
+    if (clipPlaying) return;
+    if (!voiceEnabled) { queue = []; return; }
+    const next = queue.shift();
+    if (!next) return;
+    clipPlaying = true;
+    try {
+      voiceEl.src = next;
+      const p = voiceEl.play();
+      if (p && p.catch) {
+        p.catch(function() {
+          clipPlaying = false;
+          setTimeout(pump, 80);
+        });
+      }
+    } catch (e) {
+      clipPlaying = false;
+    }
+  }
+
+  function enqueue(files) {
+    if (!voiceEnabled) return;
+    files.forEach(function(f) { if (f) queue.push(f); });
+    pump();
+  }
+
+  function stopVoice() {
+    queue = [];
+    clipPlaying = false;
+    try { voiceEl.pause(); voiceEl.currentTime = 0; } catch (e) {}
+  }
+
+  // Cut whatever is speaking and play now (used for 3·2·1 countdown)
+  function sayNow(file) {
+    if (!voiceEnabled) return;
+    try { voiceEl.pause(); } catch (e) {}
+    clipPlaying = false;
+    queue = [];
+    queue.push(file);
+    pump();
+  }
+
+  function playChime(el) {
+    if (!voiceEnabled || !el) return;
+    try {
+      el.currentTime = 0;
+      el.muted = false;
+      const p = el.play();
+      if (p && p.catch) p.catch(function() {});
+    } catch (e) {}
+  }
+
+  // ---------- Player ----------
+  let playerList = [];
+  let playerIdx = 0;
+  let playerDateKey = null;
+  let playerMode = 'routine';
+  let timerId = null;
+  let secondsLeft = 0;
+  let paused = false;
+  let mediaMode = 'video';
+  let stepToken = 0;
+
+  function formatSec(s) {
+    const m = String(Math.floor(s / 60)).padStart(2, '0');
+    const r = String(s % 60).padStart(2, '0');
+    return m + ':' + r;
+  }
+
+  function renderPlayerMedia(item) {
+    const box = document.getElementById('playerIllust');
+    const src = mediaMode === 'video' ? item.video : item.photo;
+    const label = mediaMode === 'video' ? ' 동작 영상' : ' 참고 사진';
+    box.innerHTML = '<img src="' + src + '" alt="' + item.name + label + '">';
+  }
+
+  document.querySelectorAll('#mediaToggle button').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      mediaMode = btn.dataset.mode;
+      document.querySelectorAll('#mediaToggle button').forEach(function(b) {
+        b.classList.toggle('active', b === btn);
+      });
+      if (playerList.length) renderPlayerMedia(playerList[playerIdx]);
+    });
+  });
+
+  function loadPlayerStep(introFiles) {
+    stepToken++;
+    const token = stepToken;
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    cdFallbackUsed = false;
+
+    const item = playerList[playerIdx];
+    const stepEl = document.getElementById('playerStep');
+    stepEl.textContent = (playerIdx + 1) + ' / ' + playerList.length;
+    document.getElementById('playerMode').textContent = playerMode === 'library' ? '10종 전체 · 연속 안내' : '오늘의 루틴 · 음성 안내';
+    renderPlayerMedia(item);
+    document.getElementById('playerExName').textContent = item.name;
+    document.getElementById('playerExCue').textContent = item.cue;
+    paused = false;
+
+    const timerEl = document.getElementById('playerTimer');
+    const repEl = document.getElementById('playerReps');
+    const subEl = document.getElementById('playerSub');
+    const toggleBtn = document.getElementById('toggleTimerBtn');
+    const isBilateral = item.reps.indexOf('좌우') !== -1;
+
+    function runSide(side) {
+      if (token !== stepToken) return;
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      const sideLabel = side === 'left' ? '왼쪽' : (side === 'right' ? '오른쪽' : '');
+      const sidePrefix = sideLabel ? (sideLabel + ' · ') : '';
+
+      queue = [];
+      if (side === 'left') {
+        enqueue((introFiles || []).concat([item.voice, 'voice-left.mp3']));
+      } else if (side === 'right') {
+        enqueue(['voice-right.mp3']);
+      } else {
+        enqueue((introFiles || []).concat([item.voice, 'voice-start.mp3']));
+      }
+
+      const startDelay = side === 'right' ? 3200 : 4800;
+
+      if (item.type === 'time' && item.sec > 0) {
+        repEl.hidden = true;
+        timerEl.hidden = false;
+        secondsLeft = item.sec;
+        timerEl.textContent = formatSec(secondsLeft);
+        subEl.textContent = sidePrefix + item.reps + ' · 준비하세요';
+        toggleBtn.style.visibility = 'visible';
+        toggleBtn.textContent = '일시정지';
+
+        setTimeout(function() {
+          if (token !== stepToken) return;
+          subEl.textContent = sidePrefix + item.reps + ' · 타이머 진행 중';
+          timerId = setInterval(function() {
+            if (paused || token !== stepToken) return;
+            secondsLeft--;
+            timerEl.textContent = formatSec(Math.max(0, secondsLeft));
+            if (secondsLeft === 3) sayNow('cnt-3.mp3');
+            else if (secondsLeft === 2) sayNow('cnt-2.mp3');
+            else if (secondsLeft === 1) sayNow('cnt-1.mp3');
+            if (secondsLeft <= 0) {
+              clearInterval(timerId);
+              timerId = null;
+              playChime(chimeDoneEl);
+              if (side === 'left') {
+                subEl.textContent = '왼쪽 완료! 이제 오른쪽을 준비하세요';
+                runSide('right');
+              } else {
+                toggleBtn.textContent = '다시 하기';
+                finishStep(token);
+              }
+            }
+          }, 1000);
+        }, side === 'right' ? 2600 : 1200);
+      } else {
+        const targetReps = item.repCount || 12;
+        let repDone = 0;
+        secondsLeft = targetReps;
+        timerEl.hidden = true;
+        repEl.hidden = false;
+        repEl.textContent = sidePrefix + '0 / ' + targetReps + '회';
+        subEl.textContent = sidePrefix + item.reps + ' · 안내 후 카운트를 시작합니다';
+        toggleBtn.style.visibility = 'visible';
+        toggleBtn.textContent = '일시정지';
+
+        setTimeout(function() {
+          if (token !== stepToken) return;
+          subEl.textContent = sidePrefix + item.reps + ' · 천천히 따라하세요';
+          timerId = setInterval(function() {
+            if (paused || token !== stepToken) return;
+            repDone++;
+            secondsLeft = Math.max(0, targetReps - repDone);
+            repEl.textContent = sidePrefix + repDone + ' / ' + targetReps + '회';
+            if (repDone >= 1 && repDone <= 15) {
+              sayNow('cnt-' + repDone + '.mp3');
+            }
+            if (repDone >= targetReps) {
+              clearInterval(timerId);
+              timerId = null;
+              playChime(chimeDoneEl);
+              if (side === 'left') {
+                subEl.textContent = '왼쪽 완료! 이제 오른쪽을 준비하세요';
+                runSide('right');
+              } else {
+                toggleBtn.textContent = '다시 하기';
+                finishStep(token);
+              }
+            }
+          }, 2600);
+        }, startDelay);
+      }
+    }
+
+    runSide(isBilateral ? 'left' : 'both');
+  }
+
+  function finishStep(token) {
+    const item = playerList[playerIdx];
+    const last = playerIdx >= playerList.length - 1;
+    const subEl = document.getElementById('playerSub');
+    if (last) {
+      subEl.textContent = '오늘 보강운동을 모두 완료했습니다!';
+      enqueue(['voice-finish.mp3']);
+      setTimeout(function() {
+        if (token !== stepToken) return;
+        if (playerDateKey) {
+          localStorage.setItem('done:' + playerDateKey, '1');
+          playerList.forEach(function(_, i) {
+            localStorage.setItem('ex:' + playerDateKey + ':' + i, '1');
+          });
+        }
+        closePlayer();
+        renderAll();
+      }, 4800);
+    } else {
+      const nextItem = playerList[playerIdx + 1];
+      if (nextItem) {
+        subEl.textContent = '완료! 다음 동작: ' + nextItem.name;
+      }
+      enqueue(['voice-done.mp3']);
+      setTimeout(function() {
+        if (token !== stepToken) return;
+        if (playerDateKey) localStorage.setItem('ex:' + playerDateKey + ':' + playerIdx, '1');
+        playerIdx++;
+        loadPlayerStep();
+      }, 3600);
+    }
+  }
+
+  function openPlayer(list, idx, dateKey, mode, introFiles) {
+    // 이 함수는 항상 탭 안에서 호출된다: 여기서 차임을 실제 재생하고
+    // 바로 첫 음성 안내를 play()해 iOS 오디오 잠금을 푼다.
+    primeAudio(chimeDoneEl);
+    playChime(chimeStartEl);
+    playerList = list;
+    playerIdx = idx;
+    playerDateKey = dateKey;
+    playerMode = mode;
+    mediaMode = 'video';
+    document.querySelectorAll('#mediaToggle button').forEach(function(b) {
+      b.classList.toggle('active', b.dataset.mode === 'video');
+    });
+    document.getElementById('playerOverlay').classList.add('open');
+    loadPlayerStep(introFiles);
+  }
+
+  function openRoutinePlayer(idx) {
+    const routine = getCurrentRoutine();
+    openPlayer(routine.exercises, idx, routine.dateKey, 'routine', []);
+  }
+
+  function openLibraryPlayer(idx) {
+    openPlayer(LIB, idx, null, 'library', ['voice-start.mp3']);
+  }
+
+  function closePlayer() {
+    stepToken++;
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    stopVoice();
+    document.getElementById('playerOverlay').classList.remove('open');
+  }
+
+  document.getElementById('startPlayerBtn').addEventListener('click', function() {
+    const routine = getCurrentRoutine();
+    openPlayer(routine.exercises, 0, routine.dateKey, 'routine', []);
+  });
+
+  document.getElementById('playAllBtn').addEventListener('click', function() {
+    openPlayer(LIB, 0, null, 'library', []);
+  });
+
+  document.getElementById('closePlayerBtn').addEventListener('click', closePlayer);
+
+  document.getElementById('toggleTimerBtn').addEventListener('click', function() {
+    const item = playerList[playerIdx];
+    if (!item) return;
+    if (secondsLeft <= 0) {
+      loadPlayerStep();
+      return;
+    }
+    paused = !paused;
+    this.textContent = paused ? '계속하기' : '일시정지';
+    if (paused) stopVoice();
+  });
+
+  document.getElementById('prevExBtn').addEventListener('click', function() {
+    if (playerIdx > 0) {
+      playerIdx--;
+      loadPlayerStep();
+    }
+  });
+
+  document.getElementById('nextExBtn').addEventListener('click', function() {
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    const token = ++stepToken;
+    if (playerDateKey) localStorage.setItem('ex:' + playerDateKey + ':' + playerIdx, '1');
+    if (playerIdx >= playerList.length - 1) {
+      playChime(chimeDoneEl);
+      enqueue(['voice-finish.mp3']);
+      setTimeout(function() {
+        if (token !== stepToken) return;
+        if (playerDateKey) {
+          localStorage.setItem('done:' + playerDateKey, '1');
+          playerList.forEach(function(_, i) {
+            localStorage.setItem('ex:' + playerDateKey + ':' + i, '1');
+          });
+        }
+        closePlayer();
+        renderAll();
+      }, 5100);
+    } else {
+      playerIdx++;
+      loadPlayerStep();
+    }
+  });
+
+  // ---------- View switching ----------
+  let currentView = 'routine';
+  function setView(view) {
+    currentView = view;
+    document.querySelectorAll('.view-tabs button').forEach(function(b) {
+      b.classList.toggle('active', b.dataset.view === view);
+    });
+    document.getElementById('routineView').hidden = view !== 'routine';
+    document.getElementById('libraryView').hidden = view !== 'library';
+    document.getElementById('dayStrip').hidden = view !== 'routine';
+    if (view === 'library') {
+      document.getElementById('libNote').textContent =
+        '실제 동작 영상과 한국어 음성 안내로 하나씩 따라 할 수 있습니다. 카드를 누르면 그 동작부터 안내가 시작됩니다.';
+    }
+  }
+
+  document.querySelectorAll('.view-tabs button').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      setView(btn.dataset.view);
+    });
+  });
+
+  function renderAll() {
+    renderHero();
+    renderDayStrip();
+    renderPhases();
+    renderRoutine();
+    renderStamps();
+  }
+
+  renderLibrary();
+  renderAll();
+  setView('routine');
+})();
+</script>
+</body>
+</html>
